@@ -1,0 +1,29 @@
+{
+  "scenario": "PulseOps AI — Mid-Market Cloud Observability GTM",
+  "golden_checks": {
+    "min_research_question_coverage": 0.9,
+    "min_top_tier_or_primary_ratio": 0.8,
+    "max_broken_links": 0,
+    "max_latency_minutes": 15,
+    "max_budget_usd": 1.0,
+    "min_strategy_rubric_score": 4.0,
+    "required_gtm_headings": [
+      "## 1. Executive Summary",
+      "## 2. Ideal Customer Profiles",
+      "## 3. Value Proposition",
+      "## 4. Positioning",
+      "## 5. Competitive Landscape",
+      "## 6. Channel Strategy",
+      "## 7. 30 / 60 / 90-Day Launch Plan",
+      "## 8. KPIs, Risks & Mitigations",
+      "## 9. Verified Evidence"
+    ],
+    "required_analyst_artifacts": [
+      "Competitor Comparison Table",
+      "Pricing Matrix",
+      "SWOT",
+      "4P/7P"
+    ],
+    "evidence_id_pattern": "^EV-[A-F0-9]{8}$"
+  }
+}

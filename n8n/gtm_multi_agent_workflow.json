@@ -1,0 +1,734 @@
+{
+  "name": "Capstone Scope 1 — Multi-Agent Market Research & GTM Planner (MCP + Docs)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "node-manual-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1280,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "brief-product-name",
+              "name": "product_name",
+              "value": "PulseOps AI",
+              "type": "string"
+            },
+            {
+              "id": "brief-product-summary",
+              "name": "product_summary",
+              "value": "AI-native cloud observability and incident root-cause platform for mid-market DevOps teams running Kubernetes and microservices.",
+              "type": "string"
+            },
+            {
+              "id": "brief-target-market",
+              "name": "target_market",
+              "value": "B2B SaaS engineering organizations (100-1500 employees) in North America and Europe",
+              "type": "string"
+            },
+            {
+              "id": "brief-competitors",
+              "name": "competitors",
+              "value": "Datadog, Dynatrace, New Relic, Grafana Cloud",
+              "type": "string"
+            },
+            {
+              "id": "brief-questions",
+              "name": "research_questions",
+              "value": "1. How do Datadog, Dynatrace, New Relic, and Grafana Cloud price host/log/APM telemetry? 2. What are top buyer complaints in mid-market observability? 3. Which GTM channels convert DevOps teams fastest? 4. What compliance/security requirements gate enterprise deals?",
+              "type": "string"
+            },
+            {
+              "id": "brief-pricing",
+              "name": "pricing_hypothesis",
+              "value": "Predictable flat-tier pricing starting at $29/active-service/mo with zero per-seat surcharges",
+              "type": "string"
+            },
+            {
+              "id": "brief-horizon",
+              "name": "launch_horizon",
+              "value": "90 days (30/60/90-day phased rollout)",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-sample-brief",
+      "name": "Load Sample Brief",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1040,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "gtm-research",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "node-webhook-trigger",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1040,
+        400
+      ],
+      "webhookId": "capstone-gtm-research"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst body = raw.body && typeof raw.body === 'object' ? raw.body : raw;\nconst getEnv = (k, fallback) => { try { return ($env && $env[k]) || fallback; } catch { return fallback; } };\n\nconst now = new Date();\nconst runId = `GTM-${now.toISOString().replace(/[-:TZ.]/g, '').slice(0, 14)}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;\n\nconst brief = {\n  product_name: body.product_name || 'Untitled Product',\n  product_summary: body.product_summary || '',\n  target_market: body.target_market || 'B2B SaaS',\n  competitors: Array.isArray(body.competitors) ? body.competitors.join(', ') : (body.competitors || ''),\n  research_questions: Array.isArray(body.research_questions) ? body.research_questions.join('\\n') : (body.research_questions || ''),\n  pricing_hypothesis: body.pricing_hypothesis || 'TBD',\n  launch_horizon: body.launch_horizon || '90 days'\n};\n\nconst telemetry = {\n  run_id: runId,\n  started_at_iso: now.toISOString(),\n  started_at_ms: now.getTime(),\n  budget_cap_usd: Number(getEnv('BUDGET_CAP_USD', 1.0)),\n  max_tokens_per_call: Number(getEnv('MAX_TOKENS_PER_CALL', 2048)),\n  model: getEnv('LLM_MODEL', 'openai/gpt-4.1-mini'),\n  stages: [],\n  total_estimated_tokens: 0,\n  total_estimated_cost_usd: 0\n};\n\nconsole.log(`[${runId}] Run initialized for product: ${brief.product_name}`);\n\nreturn [{ json: { brief, telemetry } }];"
+      },
+      "id": "node-init-telemetry",
+      "name": "Init Run & Telemetry",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -780,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Project Brief:\n- Product: {{ $json.brief.product_name }}\n- Summary: {{ $json.brief.product_summary }}\n- Target Market: {{ $json.brief.target_market }}\n- Known Competitors: {{ $json.brief.competitors }}\n- Research Questions:\n{{ $json.brief.research_questions }}\n- Pricing Hypothesis: {{ $json.brief.pricing_hypothesis }}\n- Launch Horizon: {{ $json.brief.launch_horizon }}\n\nProduce a concise, structured JSON research plan for the Research Agent.",
+        "options": {
+          "systemMessage": "You are the Head Planner (orchestrator and documenter) of a 4-agent Market Research & GTM Planning team.\n\nYour job:\n1. Decompose the project brief into clear, measurable research questions (RQ1..RQN).\n2. Generate 5-8 high-signal SerpAPI search queries targeting primary/top-tier sources (vendor pricing pages, docs, Gartner/Forrester/G2 reviews, industry benchmarks).\n3. Define competitor scope and GTM document outline.\n\nReturn ONLY valid JSON with keys:\n{\n  \"research_questions\": [{\"id\": \"RQ1\", \"question\": \"...\"}],\n  \"search_queries\": [\"...\"],\n  \"competitors\": [\"...\"],\n  \"scope_boundaries\": [\"...\"],\n  \"doc_outline\": [\"...\"]\n}"
+        }
+      },
+      "id": "node-head-planner",
+      "name": "Head Planner",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        -520,
+        280
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-4.1-mini",
+        "options": {
+          "maxTokens": 2048,
+          "temperature": 0.2
+        }
+      },
+      "id": "node-llm-head-planner",
+      "name": "OpenRouter Chat Model (Head Planner)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        520
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "REPLACE_WITH_OPENROUTER_CREDENTIAL_ID",
+          "name": "OpenRouter API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const prev = $('Init Run & Telemetry').first().json;\nconst out = $input.first().json.output || '';\nconst nowMs = Date.now();\nconst stageLatencyMs = nowMs - prev.telemetry.started_at_ms;\nconst estTokens = Math.ceil((JSON.stringify(prev.brief).length + out.length) / 4);\nconst estCostUsd = Number(((estTokens / 1000000) * 0.60).toFixed(6));\n\nconst telemetry = JSON.parse(JSON.stringify(prev.telemetry));\ntelemetry.stages.push({\n  stage: 'Head Planner',\n  completed_at_iso: new Date(nowMs).toISOString(),\n  latency_ms: stageLatencyMs,\n  estimated_tokens: estTokens,\n  estimated_cost_usd: estCostUsd\n});\ntelemetry.total_estimated_tokens += estTokens;\ntelemetry.total_estimated_cost_usd = Number((telemetry.total_estimated_cost_usd + estCostUsd).toFixed(6));\ntelemetry.last_stage_ms = nowMs;\n\nif (telemetry.total_estimated_cost_usd > telemetry.budget_cap_usd) {\n  throw new Error(`Budget cap exceeded after Head Planner: $${telemetry.total_estimated_cost_usd} > $${telemetry.budget_cap_usd}`);\n}\n\nconsole.log(`[${telemetry.run_id}] Head Planner done in ${stageLatencyMs}ms (~${estTokens} tokens, ~$${estCostUsd})`);\n\nreturn [{ json: { brief: prev.brief, head_planner_output: out, telemetry } }];"
+      },
+      "id": "node-log-head-planner",
+      "name": "Log Head Planner Telemetry",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -260,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Execute desk research for the following plan using your MCP research tools.\n\nProject Brief:\n{{ JSON.stringify($json.brief, null, 2) }}\n\nHead Planner Output:\n{{ $json.head_planner_output }}\n\nMandatory tool workflow:\n1. Run `serpapi_search` for the planned queries (prioritize pricing, competitor features, buyer pain points, GTM channels, and compliance).\n2. Call `fetch_page_snapshot` on the highest-value primary/top-tier URLs to capture ground-truth details.\n3. Call `verify_links` on ALL citation URLs before finalizing and drop any broken links (target: 0% broken links).\n\nReturn ONLY valid JSON following the required schema.",
+        "options": {
+          "systemMessage": "You are the Research Agent (finder). You MUST use the connected MCP tools (`serpapi_search`, `fetch_page_snapshot`, `verify_links`) to gather verifiable market evidence.\n\nStrict Anti-Hallucination Rules:\n- Every single fact MUST include an `evidence_id` returned by the MCP tools (format: `EV-XXXXXXXX`), its exact `url`, `source_tier`, and `retrieved_at` timestamp.\n- NEVER fabricate URLs, pricing numbers, or Evidence IDs.\n- Always run `verify_links` on all URLs you plan to cite and exclude any broken URLs.\n- Aim for >=90% research question coverage and >=80% top-tier or primary sources.\n\nReturn ONLY valid JSON with keys:\n{\n  \"evidence_items\": [\n    {\n      \"evidence_id\": \"EV-XXXXXXXX\",\n      \"rq_id\": \"RQ1\",\n      \"claim\": \"Concrete verified fact\",\n      \"url\": \"https://...\",\n      \"source_tier\": \"primary|top_tier|general\",\n      \"retrieved_at\": \"2026-12-05T00:00:00Z\",\n      \"verified\": true\n    }\n  ],\n  \"link_verification_summary\": {\n    \"total\": 0,\n    \"valid_count\": 0,\n    \"broken_count\": 0\n  },\n  \"uncovered_questions\": []\n}"
+        }
+      },
+      "id": "node-research-agent",
+      "name": "Research Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        0,
+        280
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-4.1-mini",
+        "options": {
+          "maxTokens": 3000,
+          "temperature": 0.1
+        }
+      },
+      "id": "node-llm-research-agent",
+      "name": "OpenRouter Chat Model (Research Agent)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        520
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "REPLACE_WITH_OPENROUTER_CREDENTIAL_ID",
+          "name": "OpenRouter API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "={{ $env.MCP_SERVER_URL || 'http://mcp_server:8000/sse' }}",
+        "include": "all"
+      },
+      "id": "node-mcp-client-tool",
+      "name": "MCP Client Tool (Research Tools)",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        140,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const prev = $('Log Head Planner Telemetry').first().json;\nconst rawOut = $input.first().json.output || '';\nconst nowMs = Date.now();\nconst stageLatencyMs = nowMs - (prev.telemetry.last_stage_ms || prev.telemetry.started_at_ms);\n\nlet parsed = null;\ntry {\n  const cleaned = rawOut.replace(/^```json\\s*/i, '').replace(/```\\s*$/, '').trim();\n  parsed = JSON.parse(cleaned);\n} catch (e) {\n  parsed = { evidence_items: [], parse_error: e.message, raw_output: rawOut };\n}\n\nconst items = Array.isArray(parsed.evidence_items) ? parsed.evidence_items : [];\nconst uncitedClaims = items.filter(i => !i.evidence_id || !/^EV-[A-F0-9]{8}$/i.test(String(i.evidence_id)));\nconst highQualityCount = items.filter(i => i.source_tier === 'primary' || i.source_tier === 'top_tier').length;\nconst sourceQualityRatio = items.length ? Number((highQualityCount / items.length).toFixed(2)) : 0;\nconst brokenCount = parsed.link_verification_summary?.broken_count ?? 0;\n\nconst estTokens = Math.ceil((prev.head_planner_output.length + rawOut.length) / 4);\nconst estCostUsd = Number(((estTokens / 1000000) * 0.60).toFixed(6));\n\nconst telemetry = JSON.parse(JSON.stringify(prev.telemetry));\ntelemetry.stages.push({\n  stage: 'Research Agent',\n  completed_at_iso: new Date(nowMs).toISOString(),\n  latency_ms: stageLatencyMs,\n  estimated_tokens: estTokens,\n  estimated_cost_usd: estCostUsd,\n  evidence_count: items.length,\n  uncited_claims_flagged: uncitedClaims.length,\n  source_quality_ratio: sourceQualityRatio,\n  broken_links: brokenCount\n});\ntelemetry.total_estimated_tokens += estTokens;\ntelemetry.total_estimated_cost_usd = Number((telemetry.total_estimated_cost_usd + estCostUsd).toFixed(6));\ntelemetry.last_stage_ms = nowMs;\n\nif (telemetry.total_estimated_cost_usd > telemetry.budget_cap_usd) {\n  throw new Error(`Budget cap exceeded after Research Agent: $${telemetry.total_estimated_cost_usd} > $${telemetry.budget_cap_usd}`);\n}\n\nconst citationAudit = {\n  total_evidence_items: items.length,\n  uncited_claims_flagged: uncitedClaims.length,\n  source_quality_ratio: sourceQualityRatio,\n  kpi_source_quality_passed: sourceQualityRatio >= 0.8,\n  broken_links: brokenCount,\n  kpi_zero_broken_links_passed: brokenCount === 0\n};\n\nconsole.log(`[${telemetry.run_id}] Research Agent done in ${stageLatencyMs}ms | items=${items.length} | uncited=${uncitedClaims.length} | quality=${sourceQualityRatio}`);\n\nreturn [{\n  json: {\n    brief: prev.brief,\n    head_planner_output: prev.head_planner_output,\n    research_output: rawOut,\n    citation_audit: citationAudit,\n    telemetry\n  }\n}];"
+      },
+      "id": "node-validate-research",
+      "name": "Validate Citations & Log Research",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Synthesize the verified market research evidence below into structured competitive intelligence.\n\nProject Brief:\n{{ JSON.stringify($json.brief, null, 2) }}\n\nVerified Research Evidence:\n{{ $json.research_output }}\n\nDeliver:\n1. Competitor Comparison Table (Markdown table: Vendor, Core Positioning, Key Features, Strengths, Gaps, Evidence IDs)\n2. Pricing Matrix (Markdown table: Vendor, Model, Entry Tier, Mid/Pro Tier, Enterprise Tier, Evidence IDs)\n3. Qualitative Synthesis: SWOT Analysis + 4P/7P Marketing Mix Summary\n4. Key Market Insights & White-Space Opportunities\n\nEvery factual claim MUST retain its `[EV-XXXXXXXX]` citation.",
+        "options": {
+          "systemMessage": "You are the Analyst Agent (sense-maker). Transform raw verified evidence into executive-ready competitive tables, pricing matrices, and SWOT/4P/7P synthesis.\n\nRules:\n- Cite `[EV-XXXXXXXX]` inline for every factual claim, metric, or pricing figure.\n- Flag any missing data explicitly as `[DATA GAP]` rather than guessing.\n- Keep formatting clean Markdown tables and bullet lists.\n- Do NOT add conversational closings or offers (e.g., 'If you need me to...') at the end."
+        }
+      },
+      "id": "node-analyst-agent",
+      "name": "Analyst Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        560,
+        280
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-4.1-mini",
+        "options": {
+          "maxTokens": 2500,
+          "temperature": 0.2
+        }
+      },
+      "id": "node-llm-analyst-agent",
+      "name": "OpenRouter Chat Model (Analyst Agent)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        560,
+        520
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "REPLACE_WITH_OPENROUTER_CREDENTIAL_ID",
+          "name": "OpenRouter API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const prev = $('Validate Citations & Log Research').first().json;\nconst out = $input.first().json.output || '';\nconst nowMs = Date.now();\nconst stageLatencyMs = nowMs - (prev.telemetry.last_stage_ms || prev.telemetry.started_at_ms);\nconst estTokens = Math.ceil((prev.research_output.length + out.length) / 4);\nconst estCostUsd = Number(((estTokens / 1000000) * 0.60).toFixed(6));\n\nconst telemetry = JSON.parse(JSON.stringify(prev.telemetry));\ntelemetry.stages.push({\n  stage: 'Analyst Agent',\n  completed_at_iso: new Date(nowMs).toISOString(),\n  latency_ms: stageLatencyMs,\n  estimated_tokens: estTokens,\n  estimated_cost_usd: estCostUsd\n});\ntelemetry.total_estimated_tokens += estTokens;\ntelemetry.total_estimated_cost_usd = Number((telemetry.total_estimated_cost_usd + estCostUsd).toFixed(6));\ntelemetry.last_stage_ms = nowMs;\n\nif (telemetry.total_estimated_cost_usd > telemetry.budget_cap_usd) {\n  throw new Error(`Budget cap exceeded after Analyst Agent: $${telemetry.total_estimated_cost_usd} > $${telemetry.budget_cap_usd}`);\n}\n\nconsole.log(`[${telemetry.run_id}] Analyst Agent done in ${stageLatencyMs}ms (~${estTokens} tokens)`);\n\nreturn [{\n  json: {\n    brief: prev.brief,\n    research_output: prev.research_output,\n    citation_audit: prev.citation_audit,\n    analyst_output: out,\n    telemetry\n  }\n}];"
+      },
+      "id": "node-log-analyst",
+      "name": "Log Analyst Telemetry",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        820,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Draft a comprehensive, actionable Go-To-Market (GTM) Strategy Document based on the brief, verified research citations, and competitive analysis below.\n\nProject Brief:\n{{ JSON.stringify($json.brief, null, 2) }}\n\nAnalyst Agent Synthesis:\n{{ $json.analyst_output }}\n\nVerified Research Evidence (for exact URLs & Evidence IDs in Section 9):\n{{ $json.research_output }}\n\nRequired Sections (use these exact headings to prevent formatting drift):\n## 1. Executive Summary\n## 2. Ideal Customer Profiles (ICPs) & Buyer Personas\n## 3. Value Proposition & Differentiation\n## 4. Positioning & Core Messaging Matrix\n## 5. Competitive Landscape & Pricing Strategy\n## 6. Channel Strategy & Demand Generation\n## 7. 30 / 60 / 90-Day Launch Plan\n## 8. KPIs, Risks & Mitigations\n## 9. Verified Evidence & Citation Appendix\n\nStrict Quality Rules:\n- Do NOT duplicate the Analyst Agent's full Competitor Comparison Table or Pricing Matrix in Section 5; summarize strategic differentiation & pricing strategy in Section 5 and reference Appendix A for the full tables.\n- Ensure all numerical targets in Section 7 (customers, MRR, conversion rates) are mathematically consistent with the pricing hypothesis.\n- In Section 9, ALWAYS include the exact verified https:// URL from Verified Research Evidence as a Markdown link [Title](https://...) — NEVER write \"Internal Analyst Report\" as a URL.\n- Preserve all [EV-XXXXXXXX] citations.",
+        "options": {
+          "systemMessage": "You are the Strategy Agent (planner). Draft a clear, differentiated, execution-ready GTM strategy document scoring >=4/5 on clarity, feasibility, and differentiation.\n\nRules:\n- Follow the exact numbered Markdown headings requested.\n- Ground every competitive or market claim in [EV-XXXXXXXX] citations from the verified evidence.\n- Every Markdown table MUST have a valid pipe header and |---|---| separator row; inside multi-item cells use \"- item 1 <br>- item 2\" cleanly.\n- Ensure all numerical metrics and MRR targets are internally consistent across all sections.\n- Include concrete owners, milestones, and measurable targets in the 30/60/90-day launch plan.\n- Do NOT add conversational closings or offers (e.g., 'If you need me to...') at the end."
+        }
+      },
+      "id": "node-strategy-agent",
+      "name": "Strategy Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1080,
+        280
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-4.1-mini",
+        "options": {
+          "maxTokens": 3000,
+          "temperature": 0.3
+        }
+      },
+      "id": "node-llm-strategy-agent",
+      "name": "OpenRouter Chat Model (Strategy Agent)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        520
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "REPLACE_WITH_OPENROUTER_CREDENTIAL_ID",
+          "name": "OpenRouter API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const prev = $('Log Analyst Telemetry').first().json;\nconst strategyOut = $input.first().json.output || '';\nconst analystOut = prev.analyst_output || '';\nconst nowMs = Date.now();\nconst generatedIso = new Date(nowMs).toISOString();\nconst stageLatencyMs = nowMs - (prev.telemetry.last_stage_ms || prev.telemetry.started_at_ms);\nconst totalLatencyMs = nowMs - prev.telemetry.started_at_ms;\nconst estTokens = Math.ceil((analystOut.length + strategyOut.length) / 4);\nconst estCostUsd = Number(((estTokens / 1000000) * 0.60).toFixed(6));\n\nconst telemetry = JSON.parse(JSON.stringify(prev.telemetry));\ntelemetry.stages.push({\n  stage: 'Strategy Agent',\n  completed_at_iso: generatedIso,\n  latency_ms: stageLatencyMs,\n  estimated_tokens: estTokens,\n  estimated_cost_usd: estCostUsd\n});\ntelemetry.total_estimated_tokens += estTokens;\ntelemetry.total_estimated_cost_usd = Number((telemetry.total_estimated_cost_usd + estCostUsd).toFixed(6));\ntelemetry.total_latency_ms = totalLatencyMs;\ntelemetry.total_latency_minutes = Number((totalLatencyMs / 60000).toFixed(2));\ntelemetry.kpi_latency_under_15m = totalLatencyMs < 15 * 60 * 1000;\ntelemetry.kpi_within_budget = telemetry.total_estimated_cost_usd <= telemetry.budget_cap_usd;\n\nconst getEnv = (k, fallback) => { try { return ($env && $env[k]) || fallback; } catch { return fallback; } };\n\n// Unicode PUA sentinels with ZERO Markdown/HTML characters so bold/italic regexes never corrupt them\nconst BR_SENTINEL = '\\uE000BR\\uE001';\nconst LINK_PREFIX = '\\uE000LINK';\nconst LINK_SUFFIX = '\\uE001';\n\nfunction escapeHtml(str) {\n  return String(str)\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;')\n    .replace(/\"/g, '&quot;');\n}\n\nfunction stripTrailingChatter(md) {\n  const lines = String(md || '').replace(/\\r\\n/g, '\\n').split('\\n');\n  while (lines.length > 0) {\n    const last = lines[lines.length - 1].trim();\n    if (\n      last === '' ||\n      /^---+$/.test(last) ||\n      /^\\*end of gtm strategy document\\*$/i.test(last) ||\n      /^if you (?:need|want|would like) me to\\b/i.test(last) ||\n      /^let me know if you\\b/i.test(last) ||\n      /^please let me know\\b/i.test(last)\n    ) {\n      lines.pop();\n    } else {\n      break;\n    }\n  }\n  return lines.join('\\n').trim();\n}\n\nfunction formatInline(rawText, inTableCell = false) {\n  let text = String(rawText || '')\n    .replace(/&lt;\\s*br\\s*\\/?\\s*&gt;/gi, BR_SENTINEL)\n    .replace(/<\\s*br\\s*\\/?\\s*>/gi, BR_SENTINEL);\n  text = escapeHtml(text);\n\n  const links = [];\n  text = text.replace(/\\[([^\\]]+)\\]\\((https?:\\/\\/[^\\s)]+)\\)/g, (_m, label, url) => {\n    const idx = links.length;\n    links.push(`<a href=\"${url}\" style=\"color:#1a56db;text-decoration:underline;\">${label}</a>`);\n    return `${LINK_PREFIX}${idx}${LINK_SUFFIX}`;\n  });\n\n  text = text.replace(/`([^`]+)`/g, '<code style=\"background:#f1f5f9;padding:1px 4px;font-family:monospace;font-size:9.5pt;\">$1</code>');\n  text = text.replace(/\\*\\*([^*\\n]+)\\*\\*/g, '<strong>$1</strong>');\n  text = text.replace(/(^|[\\s(>])__([^_\\n]+)__(?=[\\s.,;:!?)<]|$)/g, '$1<strong>$2</strong>');\n  text = text.replace(/(^|[\\s(>])\\*([^*\\n]+)\\*(?=[\\s.,;:!?)<]|$)/g, '$1<em>$2</em>');\n  text = text.replace(/(^|[\\s(>])_([^_\\n]+)_(?=[\\s.,;:!?)<]|$)/g, '$1<em>$2</em>');\n  text = text.replace(/(https?:\\/\\/[^\\s<)]+)/g, '<a href=\"$1\" style=\"color:#1a56db;text-decoration:underline;\">$1</a>');\n  text = text.replace(new RegExp(`${LINK_PREFIX}(\\\\d+)${LINK_SUFFIX}`, 'g'), (_m, idx) => links[Number(idx)] || '');\n\n  if (inTableCell && text.includes(BR_SENTINEL)) {\n    const parts = text.split(BR_SENTINEL).map(p => p.trim()).filter(Boolean);\n    const isBulletList = parts.every(p => /^[-*•]\\s+/.test(p));\n    if (isBulletList) {\n      return '<ul style=\"margin:0;padding-left:16px;\">' +\n        parts.map(p => `<li style=\"margin:0 0 2px 0;\">${p.replace(/^[-*•]\\s+/, '')}</li>`).join('') +\n        '</ul>';\n    }\n    return parts.map(p => `<p style=\"margin:0 0 3px 0;\">${p.replace(/^[-*]\\s+/, '&#8226; ')}</p>`).join('');\n  }\n\n  return text.replace(new RegExp(BR_SENTINEL, 'g'), '<br/>');\n}\n\nfunction isTableSeparator(line) {\n  return /^\\s*\\|?\\s*:?[-–—]{1,}:?\\s*(\\|\\s*:?[-–—]{1,}:?\\s*)+\\|?\\s*$/.test(line);\n}\n\nfunction isPipeRow(line) {\n  const t = String(line || '').trim();\n  if (!t || !t.includes('|')) return false;\n  const pipeCount = (t.match(/\\|/g) || []).length;\n  return pipeCount >= 2 && (t.startsWith('|') || t.endsWith('|') || pipeCount >= 3);\n}\n\nfunction splitTableRow(line) {\n  let trimmed = String(line || '').trim();\n  if (trimmed.startsWith('|')) trimmed = trimmed.slice(1);\n  if (trimmed.endsWith('|')) trimmed = trimmed.slice(0, -1);\n  return trimmed.split('|').map(c => c.trim());\n}\n\nfunction renderHtmlTable(headers, rows) {\n  const thead = '<thead><tr>' + headers.map(h =>\n    `<th style=\"background-color:#e2e8f0;color:#0f172a;font-weight:bold;text-align:left;padding:6px 8px;border:1px solid #cbd5e1;font-size:9.5pt;\">${formatInline(h, true)}</th>`\n  ).join('') + '</tr></thead>';\n  const tbody = '<tbody>' + rows.map((row, rIdx) => {\n    const bg = rIdx % 2 === 1 ? '#f8fafc' : '#ffffff';\n    return '<tr>' + headers.map((_h, cIdx) => {\n      const val = row[cIdx] !== undefined ? row[cIdx] : '';\n      return `<td style=\"background-color:${bg};padding:6px 8px;border:1px solid #cbd5e1;vertical-align:top;font-size:9.5pt;\">${formatInline(val, true)}</td>`;\n    }).join('') + '</tr>';\n  }).join('') + '</tbody>';\n  return `<table style=\"border-collapse:collapse;width:100%;margin:10px 0 14px 0;\">${thead}${tbody}</table>`;\n}\n\nfunction markdownToHtmlBody(markdown) {\n  const lines = stripTrailingChatter(markdown).split('\\n');\n  const html = [];\n  let i = 0;\n\n  while (i < lines.length) {\n    const line = lines[i];\n    const trimmed = line.trim();\n    if (!trimmed) { i += 1; continue; }\n\n    if (/^(-{3,}|\\*{3,}|_{3,}|={5,})$/.test(trimmed)) {\n      html.push('<hr style=\"border:none;border-top:1px solid #d0d7de;margin:14px 0;\"/>');\n      i += 1;\n      continue;\n    }\n\n    const headingMatch = trimmed.match(/^(#{1,4})\\s+(.*)$/);\n    if (headingMatch) {\n      const level = headingMatch[1].length;\n      const content = formatInline(headingMatch[2].replace(/\\s+#+\\s*$/, ''));\n      const styles = {\n        1: 'font-size:18pt;color:#0f172a;margin:20px 0 8px 0;border-bottom:2px solid #1e3a8a;padding-bottom:4px;',\n        2: 'font-size:14pt;color:#1e3a8a;margin:18px 0 6px 0;',\n        3: 'font-size:11.5pt;color:#334155;margin:12px 0 4px 0;',\n        4: 'font-size:10.5pt;color:#475569;margin:10px 0 4px 0;'\n      };\n      html.push(`<h${level} style=\"${styles[level]}\">${content}</h${level}>`);\n      i += 1;\n      continue;\n    }\n\n    let sepIdx = -1;\n    if (trimmed.includes('|')) {\n      if (i + 1 < lines.length && isTableSeparator(lines[i + 1])) sepIdx = i + 1;\n      else if (i + 2 < lines.length && lines[i + 1].trim() === '' && isTableSeparator(lines[i + 2])) sepIdx = i + 2;\n    }\n    if (sepIdx !== -1) {\n      const headers = splitTableRow(trimmed);\n      i = sepIdx + 1;\n      const rows = [];\n      while (i < lines.length && lines[i].trim().includes('|') && !isTableSeparator(lines[i])) {\n        rows.push(splitTableRow(lines[i]));\n        i += 1;\n      }\n      html.push(renderHtmlTable(headers, rows));\n      continue;\n    }\n\n    if (isPipeRow(trimmed) && i + 1 < lines.length && isPipeRow(lines[i + 1])) {\n      const headers = splitTableRow(trimmed);\n      i += 1;\n      const rows = [];\n      while (i < lines.length && isPipeRow(lines[i])) {\n        if (!isTableSeparator(lines[i])) rows.push(splitTableRow(lines[i]));\n        i += 1;\n      }\n      html.push(renderHtmlTable(headers, rows));\n      continue;\n    }\n\n    if (/^\\s*[-*•]\\s+/.test(line)) {\n      const items = [];\n      while (i < lines.length && /^\\s*[-*•]\\s+/.test(lines[i])) {\n        const m = lines[i].match(/^(\\s*)[-*•]\\s+(.*)$/);\n        const indent = m[1].replace(/\\t/g, '  ').length;\n        const text = formatInline(m[2]);\n        if (indent >= 2 && items.length > 0) items[items.length - 1].children.push(text);\n        else items.push({ text, children: [] });\n        i += 1;\n      }\n      const listHtml = items.map(item => {\n        const sub = item.children.length > 0\n          ? '<ul style=\"margin:3px 0 4px 18px;\">' + item.children.map(c => `<li style=\"margin:2px 0;\">${c}</li>`).join('') + '</ul>'\n          : '';\n        return `<li style=\"margin:3px 0;\">${item.text}${sub}</li>`;\n      }).join('');\n      html.push(`<ul style=\"margin:6px 0 10px 18px;\">${listHtml}</ul>`);\n      continue;\n    }\n\n    if (/^\\s*\\d+\\.\\s+/.test(line)) {\n      const items = [];\n      while (i < lines.length && /^\\s*\\d+\\.\\s+/.test(lines[i])) {\n        const m = lines[i].match(/^\\s*\\d+\\.\\s+(.*)$/);\n        items.push(`<li style=\"margin:3px 0;\">${formatInline(m[1])}</li>`);\n        i += 1;\n      }\n      html.push(`<ol style=\"margin:6px 0 10px 18px;\">${items.join('')}</ol>`);\n      continue;\n    }\n\n    const paraLines = [];\n    while (\n      i < lines.length &&\n      lines[i].trim() !== '' &&\n      !/^(#{1,4})\\s+/.test(lines[i].trim()) &&\n      !/^(-{3,}|\\*{3,}|_{3,}|={5,})$/.test(lines[i].trim()) &&\n      !/^\\s*[-*•]\\s+/.test(lines[i]) &&\n      !/^\\s*\\d+\\.\\s+/.test(lines[i]) &&\n      !(lines[i].trim().includes('|') && i + 1 < lines.length && isTableSeparator(lines[i + 1])) &&\n      !(isPipeRow(lines[i]) && i + 1 < lines.length && isPipeRow(lines[i + 1]))\n    ) {\n      paraLines.push(lines[i].trim());\n      i += 1;\n    }\n    html.push(`<p style=\"margin:6px 0 10px 0;line-height:1.45;\">${formatInline(paraLines.join(' '))}</p>`);\n  }\n  return html.join('\\n');\n}\n\nfunction deduplicateAppendixMarkdown(analystMarkdown, strategyMarkdown) {\n  const cleaned = stripTrailingChatter(analystMarkdown);\n  const sec5Match = String(strategyMarkdown || '').match(/##\\s*5\\.[^\\n]*\\n([\\s\\S]*?)(?=\\n##\\s+\\d+\\.|$)/i);\n  const sec5Body = sec5Match ? sec5Match[1] : '';\n  const sec5Lower = sec5Body.toLowerCase();\n  const strategyHasCompTable = /\\|[^\\n]+\\|\\r?\\n\\|[\\s:-]+\\|/.test(sec5Body);\n  const strategyHasPricingTable = strategyHasCompTable && /entry tier|pricing model/i.test(sec5Body);\n  const sections = cleaned.split(/(?=^###\\s+)/m).filter(s => s.trim());\n  const kept = sections.filter(sec => {\n    const firstLine = (sec.split('\\n')[0] || '').toLowerCase();\n    if (firstLine.includes('key market insights') || firstLine.includes('white-space')) return false;\n    if (strategyHasCompTable && firstLine.includes('competitor comparison table')) return false;\n    if (strategyHasPricingTable && firstLine.includes('pricing matrix') && sec5Lower.includes('entry tier')) return false;\n    return true;\n  });\n  return kept.join('\\n\\n').trim();\n}\n\nconst requiredSectionTitles = [\n  '1. Executive Summary',\n  '2. Ideal Customer Profiles',\n  '3. Value Proposition',\n  '4. Positioning',\n  '5. Competitive Landscape',\n  '6. Channel Strategy',\n  '7. 30 / 60 / 90-Day Launch Plan',\n  '8. KPIs, Risks & Mitigations',\n  '9. Verified Evidence'\n];\nconst missingHeadings = requiredSectionTitles.filter(h => !strategyOut.includes(h));\n\nconst dedupedAnalyst = deduplicateAppendixMarkdown(analystOut, strategyOut);\nconst combinedSource = strategyOut + '\\n' + dedupedAnalyst;\nconst expectedEvidenceIds = Array.from(new Set(combinedSource.match(/EV-[A-F0-9]{8}/gi) || [])).map(s => s.toUpperCase());\nconst expectedUrls = Array.from(new Set((combinedSource.match(/https?:\\/\\/[^\\s)\\]>\"]+/g) || []).map(u => u.replace(/[.,;:]+$/, ''))));\n\nconst docTitle = `GTM Strategy — ${prev.brief.product_name} (${telemetry.run_id})`;\nconst htmlParts = [\n  '<!DOCTYPE html>',\n  '<html lang=\"en\">',\n  '<head><meta charset=\"utf-8\"/><title>' + escapeHtml(docTitle) + '</title></head>',\n  '<body style=\"font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;color:#1e293b;line-height:1.45;\">',\n  `<h1 style=\"font-size:20pt;color:#0f172a;margin:0 0 6px 0;\">${escapeHtml(docTitle)}</h1>`,\n  `<p style=\"font-size:9.5pt;color:#475569;margin:0 0 14px 0;\"><strong>Generated:</strong> ${escapeHtml(generatedIso)} &nbsp;|&nbsp; <strong>Run ID:</strong> ${escapeHtml(telemetry.run_id)} &nbsp;|&nbsp; <strong>Total Latency:</strong> ${escapeHtml(telemetry.total_latency_minutes)} min &nbsp;|&nbsp; <strong>Est. Cost:</strong> $${escapeHtml(telemetry.total_estimated_cost_usd)}</p>`,\n  '<hr style=\"border:none;border-top:2px solid #1e3a8a;margin:0 0 16px 0;\"/>',\n  markdownToHtmlBody(strategyOut)\n];\nif (dedupedAnalyst) {\n  htmlParts.push(\n    '<hr style=\"border:none;border-top:2px solid #1e3a8a;margin:24px 0 12px 0;\"/>',\n    '<h1 style=\"font-size:16pt;color:#0f172a;margin:8px 0 10px 0;\">Appendix A — Analyst Competitive Tables &amp; Frameworks</h1>',\n    markdownToHtmlBody(dedupedAnalyst)\n  );\n}\nhtmlParts.push('</body></html>');\nconst docHtml = htmlParts.join('\\n');\n\nconst folderId = String(getEnv('GOOGLE_DRIVE_FOLDER_ID', '')).trim();\nconst metadata = {\n  name: docTitle,\n  mimeType: 'application/vnd.google-apps.document'\n};\nif (folderId && folderId !== 'root') {\n  metadata.parents = [folderId];\n}\n\nconst boundary = 'capstone_gtm_doc_boundary';\nconst driveMultipartBody = [\n  `--${boundary}`,\n  'Content-Type: application/json; charset=UTF-8',\n  '',\n  JSON.stringify(metadata),\n  `--${boundary}`,\n  'Content-Type: text/html; charset=UTF-8',\n  '',\n  docHtml,\n  `--${boundary}--`\n].join('\\r\\n');\n\nconsole.log(`[${telemetry.run_id}] Rich HTML assembled | totalLatency=${telemetry.total_latency_minutes}m | expectedEV=${expectedEvidenceIds.length} | expectedUrls=${expectedUrls.length}`);\n\nreturn [{\n  json: {\n    doc_title: docTitle,\n    doc_html: docHtml,\n    drive_multipart_body: driveMultipartBody,\n    required_section_titles: requiredSectionTitles,\n    missing_headings: missingHeadings,\n    expected_evidence_ids: expectedEvidenceIds,\n    expected_urls: expectedUrls,\n    citation_audit: prev.citation_audit,\n    telemetry\n  }\n}];"
+      },
+      "id": "node-assemble-doc",
+      "name": "Assemble GTM Document & Final Telemetry",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,webViewLink",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "multipart/related; boundary=capstone_gtm_doc_boundary",
+        "body": "={{ $json.drive_multipart_body }}",
+        "options": {}
+      },
+      "id": "node-gdocs-create",
+      "name": "Docs Writer: Create Google Doc",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        280
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_DRIVE_CREDENTIAL_ID",
+          "name": "Google Drive OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "={{ $json.id }}",
+        "simple": false
+      },
+      "id": "node-gdocs-readback",
+      "name": "Docs Writer: Read Back Google Doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        280
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_DOCS_CREDENTIAL_ID",
+          "name": "Google Docs OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const assembled = $('Assemble GTM Document & Final Telemetry').first().json;\nconst created = $('Docs Writer: Create Google Doc').first().json;\nconst fetchedDoc = $input.first().json || {};\n\nconst documentId = created.id || fetchedDoc.documentId || '';\nif (!documentId) {\n  throw new Error('Post-Write Validation failed: Google Drive/Docs did not return a documentId.');\n}\n\nlet textChunks = [];\nlet nativeTablesCount = 0;\nlet nativeHeadingsCount = 0;\nconst nativeLinks = new Set();\n\nfunction walkElements(elements) {\n  if (!Array.isArray(elements)) return;\n  for (const el of elements) {\n    if (el.paragraph) {\n      const style = el.paragraph.paragraphStyle?.namedStyleType || '';\n      if (/^HEADING_\\d+$/.test(style) || style === 'TITLE') {\n        nativeHeadingsCount += 1;\n      }\n      for (const pe of (el.paragraph.elements || [])) {\n        if (pe.textRun?.content) {\n          textChunks.push(pe.textRun.content);\n        }\n        const linkUrl = pe.textRun?.textStyle?.link?.url;\n        if (linkUrl) {\n          nativeLinks.add(linkUrl.replace(/[.,;:]+$/, ''));\n        }\n      }\n    } else if (el.table) {\n      nativeTablesCount += 1;\n      for (const row of (el.table.tableRows || [])) {\n        for (const cell of (row.tableCells || [])) {\n          walkElements(cell.content);\n        }\n      }\n    }\n  }\n}\n\nif (fetchedDoc.body && Array.isArray(fetchedDoc.body.content)) {\n  walkElements(fetchedDoc.body.content);\n} else if (typeof fetchedDoc.content === 'string') {\n  textChunks.push(fetchedDoc.content);\n}\n\nconst writtenText = textChunks.join('');\nif (!writtenText.trim()) {\n  throw new Error(`Post-Write Validation failed: Google Doc ${documentId} appears empty.`);\n}\n\nconst driftChecks = [\n  { name: 'raw_markdown_heading', regex: /(^|\\n)\\s*#{1,6}\\s+\\S/ },\n  { name: 'raw_markdown_table_separator', regex: /\\|[\\s:-]{3,}\\|/ },\n  { name: 'raw_pipe_table_row', regex: /(^|\\n)\\s*\\|[^|\\n]+\\|[^|\\n]+\\|/ },\n  { name: 'raw_ascii_divider', regex: /={5,}/ },\n  { name: 'raw_bold_markers', regex: /\\*\\*[^*\\n]+\\*\\*/ },\n  { name: 'raw_html_br_tag', regex: /<br\\s*\\/?>/i },\n  { name: 'raw_markdown_link', regex: /\\[[^\\]]+\\]\\(https?:\\/\\/[^\\s)]+\\)/ },\n  { name: 'leaked_internal_placeholder', regex: /(CAPSTONE_BR|CAPSTONE_LINK|__CAPSTONE|\\uE000|\\uE001)/i }\n];\nconst driftViolations = driftChecks.filter(c => c.regex.test(writtenText)).map(c => c.name);\n\nconst upperWritten = writtenText.toUpperCase();\nconst missingEvidenceIds = (assembled.expected_evidence_ids || []).filter(id => !upperWritten.includes(id.toUpperCase()));\nconst missingSections = (assembled.required_section_titles || []).filter(title => !writtenText.includes(title));\nconst missingLinks = (assembled.expected_urls || []).filter(u => !nativeLinks.has(u) && !writtenText.includes(u));\n\nconst formattingDriftAudit = {\n  zero_raw_markdown_drift: driftViolations.length === 0,\n  drift_violations: driftViolations,\n  native_headings_count: nativeHeadingsCount,\n  native_tables_count: nativeTablesCount,\n  native_links_count: nativeLinks.size,\n  expected_evidence_ids_count: (assembled.expected_evidence_ids || []).length,\n  missing_evidence_ids: missingEvidenceIds,\n  all_evidence_ids_intact: missingEvidenceIds.length === 0,\n  expected_urls_count: (assembled.expected_urls || []).length,\n  missing_links: missingLinks,\n  all_links_intact: missingLinks.length === 0,\n  missing_sections: missingSections,\n  all_sections_intact: missingSections.length === 0\n};\n\nconst formattingValid =\n  formattingDriftAudit.zero_raw_markdown_drift &&\n  formattingDriftAudit.all_evidence_ids_intact &&\n  formattingDriftAudit.all_links_intact &&\n  formattingDriftAudit.all_sections_intact;\n\nconst googleDocUrl = created.webViewLink || `https://docs.google.com/document/d/${documentId}/edit`;\nconsole.log(`[${assembled.telemetry.run_id}] Post-write validation | valid=${formattingValid} | tables=${nativeTablesCount} | headings=${nativeHeadingsCount} | drift=${driftViolations.join(',') || 'none'} | url=${googleDocUrl}`);\n\nreturn [{\n  json: {\n    document_id: documentId,\n    google_doc_url: googleDocUrl,\n    doc_title: assembled.doc_title,\n    formatting_valid: formattingValid,\n    formatting_drift_audit: formattingDriftAudit,\n    missing_headings: missingSections,\n    citation_audit: assembled.citation_audit,\n    telemetry: assembled.telemetry\n  }\n}];"
+      },
+      "id": "node-post-write-validation",
+      "name": "Post-Write Validation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.document_id }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "application/pdf"
+            }
+          }
+        }
+      },
+      "id": "node-gdrive-pdf",
+      "name": "Docs Writer: Export PDF",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2320,
+        280
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_DRIVE_CREDENTIAL_ID",
+          "name": "Google Drive OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const validated = $('Post-Write Validation').first().json;\nconst item = $input.first();\nconst hasPdfBinary = Boolean(item.binary && Object.keys(item.binary).length > 0);\n\nreturn [{\n  json: {\n    status: 'completed',\n    run_id: validated.telemetry.run_id,\n    doc_title: validated.doc_title,\n    document_id: validated.document_id,\n    google_doc_url: validated.google_doc_url,\n    pdf_exported: hasPdfBinary,\n    kpi_summary: {\n      latency_under_15m: validated.telemetry.kpi_latency_under_15m,\n      within_budget_cap: validated.telemetry.kpi_within_budget,\n      zero_broken_links: validated.citation_audit.kpi_zero_broken_links_passed,\n      source_quality_ge_80pct: validated.citation_audit.kpi_source_quality_passed,\n      formatting_valid: validated.formatting_valid,\n      zero_raw_markdown_drift: validated.formatting_drift_audit.zero_raw_markdown_drift,\n      all_evidence_ids_intact: validated.formatting_drift_audit.all_evidence_ids_intact,\n      all_links_intact: validated.formatting_drift_audit.all_links_intact,\n      uncited_claims_flagged: validated.citation_audit.uncited_claims_flagged\n    },\n    formatting_drift_audit: validated.formatting_drift_audit,\n    telemetry: validated.telemetry\n  },\n  binary: item.binary\n}];"
+      },
+      "id": "node-finalize-summary",
+      "name": "Finalize & Return Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2560,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "node-respond-webhook",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2800,
+        280
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Load Sample Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Sample Brief": {
+      "main": [
+        [
+          {
+            "node": "Init Run & Telemetry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Init Run & Telemetry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Init Run & Telemetry": {
+      "main": [
+        [
+          {
+            "node": "Head Planner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model (Head Planner)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Head Planner",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Head Planner": {
+      "main": [
+        [
+          {
+            "node": "Log Head Planner Telemetry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Head Planner Telemetry": {
+      "main": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model (Research Agent)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client Tool (Research Tools)": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research Agent": {
+      "main": [
+        [
+          {
+            "node": "Validate Citations & Log Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Citations & Log Research": {
+      "main": [
+        [
+          {
+            "node": "Analyst Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model (Analyst Agent)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Analyst Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyst Agent": {
+      "main": [
+        [
+          {
+            "node": "Log Analyst Telemetry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Analyst Telemetry": {
+      "main": [
+        [
+          {
+            "node": "Strategy Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model (Strategy Agent)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Strategy Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Strategy Agent": {
+      "main": [
+        [
+          {
+            "node": "Assemble GTM Document & Final Telemetry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assemble GTM Document & Final Telemetry": {
+      "main": [
+        [
+          {
+            "node": "Docs Writer: Create Google Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Docs Writer: Create Google Doc": {
+      "main": [
+        [
+          {
+            "node": "Docs Writer: Read Back Google Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post-Write Validation": {
+      "main": [
+        [
+          {
+            "node": "Docs Writer: Export PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Docs Writer: Export PDF": {
+      "main": [
+        [
+          {
+            "node": "Finalize & Return Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finalize & Return Summary": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Docs Writer: Read Back Google Doc": {
+      "main": [
+        [
+          {
+            "node": "Post-Write Validation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "scope1-v3-polished-gdocs",
+  "meta": {
+    "instanceId": "capstone-scope1-n8n"
+  },
+  "tags": [
+    {
+      "name": "capstone-scope1"
+    },
+    {
+      "name": "gtm-multi-agent"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "serpapi_search_mock": {
+    "input": {
+      "query": "Datadog vs Grafana Cloud APM pricing 2026",
+      "num_results": 3
+    },
+    "expected_output_shape": {
+      "tool": "serpapi_search",
+      "cache_hit": false,
+      "retrieved_at": "ISO-8601 UTC timestamp",
+      "citations": [
+        {
+          "evidence_id": "EV-XXXXXXXX",
+          "title": "string",
+          "url": "https://...",
+          "source_tier": "primary|top_tier|general",
+          "retrieved_at": "ISO-8601 UTC timestamp"
+        }
+      ]
+    }
+  },
+  "fetch_page_snapshot_mock": {
+    "input": {
+      "url": "https://example.com/pricing/observability",
+      "max_chars": 4000
+    },
+    "expected_output_shape": {
+      "tool": "fetch_page_snapshot",
+      "evidence_id": "EV-XXXXXXXX",
+      "status_code": 200,
+      "snapshot_path": "/app/cache/snapshots/EV-....txt",
+      "content_sha256": "64-char hex"
+    }
+  },
+  "verify_links_mock": {
+    "input": {
+      "urls": [
+        "https://www.gartner.com",
+        "https://www.g2.com"
+      ]
+    },
+    "expected_output_shape": {
+      "tool": "verify_links",
+      "total": 2,
+      "broken_count": 0,
+      "kpi_zero_broken_links_passed": true
+    }
+  }
+}

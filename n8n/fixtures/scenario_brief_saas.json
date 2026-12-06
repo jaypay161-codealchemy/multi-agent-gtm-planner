@@ -1,0 +1,19 @@
+{
+  "product_name": "PulseOps AI",
+  "product_summary": "AI-native cloud observability and incident root-cause platform for mid-market DevOps teams running Kubernetes and microservices.",
+  "target_market": "B2B SaaS engineering organizations (100-1500 employees) in North America and Europe",
+  "competitors": [
+    "Datadog",
+    "Dynatrace",
+    "New Relic",
+    "Grafana Cloud"
+  ],
+  "research_questions": [
+    "How do Datadog, Dynatrace, New Relic, and Grafana Cloud price host, log, and APM telemetry?",
+    "What are the top buyer complaints in mid-market observability tools (e.g., bill shock, cardinality)?",
+    "Which GTM channels convert DevOps and SRE buyers fastest?",
+    "What security and compliance certifications (SOC 2 Type II, ISO 27001, HIPAA) gate enterprise deals?"
+  ],
+  "pricing_hypothesis": "Predictable flat-tier pricing starting at $29/active-service/mo with zero per-seat surcharges",
+  "launch_horizon": "90 days (30/60/90-day phased rollout)"
+}
