@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, initial-scale=1.0" />
+  <title>Capstone Video Visual Cards (1920x1080)</title>
+  <style>
+    :root {
+      --bg: #0D1117;
+      --surface: #161B22;
+      --surface-2: #1C2330;
+      --border: #30363D;
+      --border-bright: #3F4B5B;
+      --text: #F0F6FC;
+      --text-muted: #9BA7B4;
+      --text-dim: #7D8896;
+      --cyan: #38BDF8;
+      --cyan-bg: rgba(56, 189, 248, 0.13);
+      --cyan-border: rgba(56, 189, 248, 0.35);
+      --emerald: #34D399;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.38);
+      --indigo: #A5B4FC;
+      --indigo-bg: rgba(129, 140, 248, 0.15);
+      --indigo-border: rgba(129, 140, 248, 0.38);
+      --amber: #FCD34D;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.38);
+      --rose: #FDA4AF;
+      --rose-bg: rgba(244, 63, 94, 0.14);
+      --rose-border: rgba(244, 63, 94, 0.38);
+      --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Inter", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #070A0F;
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 40px;
+    }
+
+    /* Interactive preview toolbar (automatically hidden in single-card export mode ?card=1|2|3) */
+    .preview-toolbar {
+      position: sticky;
+      top: 16px;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(22, 27, 34, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .preview-toolbar strong {
+      color: var(--text);
+      margin-right: 6px;
+    }
+    .preview-toolbar a {
+      color: var(--cyan);
+      text-decoration: none;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--cyan-border);
+      background: var(--cyan-bg);
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .preview-toolbar a:hover {
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    /* Single-card export mode for pixel-perfect 1920x1080 headless screenshots */
+    body.export-mode {
+      padding: 0;
+      gap: 0;
+      background: var(--bg);
+      overflow: hidden;
+      width: 1920px;
+      height: 1080px;
+    }
+    body.export-mode .preview-toolbar {
+      display: none !important;
+    }
+    body.export-mode .slide {
+      display: none;
+      box-shadow: none;
+      border-radius: 0;
+      border: none;
+    }
+    body.export-mode .slide.active-export {
+      display: flex;
+    }
+
+    /* 1920x1080 Slide Frame */
+    .slide {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.09) 0%, transparent 42%),
+        radial-gradient(circle at 88% 88%, rgba(16, 185, 129, 0.08) 0%, transparent 42%),
+        radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        var(--bg);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 100% 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+      padding: 52px 68px 46px 68px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .slide-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .pill-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+    }
+    .pill-cyan { color: var(--cyan); background: var(--cyan-bg); border: 1px solid var(--cyan-border); }
+    .pill-emerald { color: var(--emerald); background: var(--emerald-bg); border: 1px solid var(--emerald-border); }
+    .pill-indigo { color: var(--indigo); background: var(--indigo-bg); border: 1px solid var(--indigo-border); }
+    .pill-amber { color: var(--amber); background: var(--amber-bg); border: 1px solid var(--amber-border); }
+    .pill-rose { color: var(--rose); background: var(--rose-bg); border: 1px solid var(--rose-border); }
+    .pill-neutral { color: var(--text-muted); background: rgba(148, 163, 184, 0.1); border: 1px solid var(--border); }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .slide-title {
+      font-size: 44px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .slide-subtitle {
+      font-size: 20px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      font-weight: 400;
+    }
+    .slide-subtitle strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Footer */
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+    }
+
+    /* =====================================================================
+       CARD 1: ARCHITECTURE
+       ===================================================================== */
+    .pipeline-row {
+      display: grid;
+      grid-template-columns: 1fr 34px 1fr 34px 1fr 34px 1fr 34px 1.05fr;
+      align-items: stretch;
+      margin: 26px 0 22px 0;
+      flex: 1;
+      max-height: 410px;
+    }
+    .agent-card {
+      background: linear-gradient(180deg, rgba(28, 35, 48, 0.9) 0%, rgba(22, 27, 34, 0.96) 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .agent-card.accent-cyan { border-top: 4px solid var(--cyan); }
+    .agent-card.accent-emerald { border-top: 4px solid var(--emerald); }
+    .agent-card.accent-indigo { border-top: 4px solid var(--indigo); }
+    .agent-card.accent-amber { border-top: 4px solid var(--amber); }
+
+    .agent-step {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .agent-name {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .agent-role {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .agent-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 14.5px;
+      line-height: 1.38;
+      color: #D2DCE6;
+    }
+    .agent-bullets li {
+      padding-left: 14px;
+      position: relative;
+    }
+    .agent-bullets li::before {
+      content: "›";
+      position: absolute;
+      left: 0;
+      color: var(--cyan);
+      font-weight: 800;
+    }
+    .artifact-chip {
+      margin-top: 14px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(13, 17, 23, 0.85);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .artifact-chip strong {
+      color: var(--text);
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 2px;
+      color: var(--text-dim);
+    }
+
+    .arrow-col {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .arch-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 24px;
+      margin-bottom: 18px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 26px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .panel-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mcp-tools-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .tool-box {
+      background: rgba(13, 17, 23, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .tool-name {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+    .tool-desc {
+      font-size: 13.5px;
+      line-height: 1.42;
+      color: var(--text-muted);
+    }
+
+    .scope-compare-mini {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .scope-box {
+      background: rgba(13, 17, 23, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .scope-box h4 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .scope-box p {
+      font-size: 13.5px;
+      line-height: 1.44;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       CARD 2: BENCHMARK TABLE
+       ===================================================================== */
+    .bench-table-wrap {
+      margin: 22px 0 20px 0;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    table.bench {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    table.bench thead th {
+      background: #1B2230;
+      padding: 16px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-bright);
+    }
+    table.bench thead th.col-s1 { color: var(--cyan); }
+    table.bench thead th.col-s2 { color: var(--indigo); }
+    table.bench tbody td {
+      padding: 14.5px 22px;
+      font-size: 16px;
+      border-bottom: 1px solid rgba(48, 54, 61, 0.7);
+      vertical-align: middle;
+      color: #DCE5EE;
+    }
+    table.bench tbody tr:last-child td {
+      border-bottom: none;
+    }
+    table.bench tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.015);
+    }
+    .kpi-label {
+      font-weight: 700;
+      color: var(--text);
+    }
+    .target-mono {
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      color: var(--text-muted);
+    }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 17px;
+      color: var(--text);
+      margin-right: 8px;
+    }
+    .metric-note {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      vertical-align: middle;
+    }
+    .b-pass { color: var(--emerald); background: var(--emerald-bg); border: 1px solid var(--emerald-border); }
+    .b-warn { color: var(--amber); background: var(--amber-bg); border: 1px solid var(--amber-border); }
+    .b-info { color: var(--cyan); background: var(--cyan-bg); border: 1px solid var(--cyan-border); }
+    .b-purple { color: var(--indigo); background: var(--indigo-bg); border: 1px solid var(--indigo-border); }
+
+    .takeaways-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 14px;
+    }
+    .takeaway-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+    }
+    .takeaway-card h4 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 7px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .takeaway-card p {
+      font-size: 14.5px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+    .takeaway-card strong {
+      color: var(--text);
+    }
+
+    /* =====================================================================
+       CARD 3: EVIDENCE & DRIFT GUARDRAILS
+       ===================================================================== */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 26px;
+      margin: 24px 0 20px 0;
+      flex: 1;
+    }
+    .pillar-card {
+      background: linear-gradient(180deg, rgba(28, 35, 48, 0.85) 0%, rgba(22, 27, 34, 0.96) 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 26px 24px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .pillar-card.p-cyan { border-top: 4px solid var(--cyan); }
+    .pillar-card.p-emerald { border-top: 4px solid var(--emerald); }
+    .pillar-card.p-indigo { border-top: 4px solid var(--indigo); }
+
+    .pillar-num {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .pillar-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+    .pillar-lead {
+      font-size: 15.5px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+    .code-box {
+      background: #0A0E14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #DCE5EE;
+      margin-bottom: 16px;
+    }
+    .code-key { color: var(--cyan); }
+    .code-val { color: var(--emerald); }
+    .code-warn { color: var(--amber); }
+
+    .stat-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .stat-tile {
+      background: rgba(13, 17, 23, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stat-big {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .funnel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .funnel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: rgba(13, 17, 23, 0.85);
+      border: 1px solid var(--border);
+      font-size: 15px;
+    }
+    .funnel-row strong {
+      font-family: var(--font-mono);
+      font-size: 18px;
+    }
+
+    .check-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .check-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(13, 17, 23, 0.85);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-variant-ligatures: none;
+      font-size: 12.5px;
+      color: #D2DCE6;
+    }
+
+    .risk-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .risk-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .risk-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .risk-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-toolbar">
+    <strong>1920x1080 Visual Cards Preview</strong>
+    <a href="?">Show All 3</a>
+    <a href="?card=1">Card 1 (Architecture)</a>
+    <a href="?card=2">Card 2 (Benchmarks)</a>
+    <a href="?card=3">Card 3 (Guardrails)</a>
+  </div>
+
+  <!-- =======================================================================
+       CARD 1: TITLE & 4-AGENT + SHARED FASTMCP ARCHITECTURE OVERVIEW
+       ======================================================================= -->
+  <section class="slide" id="card-1">
+    <div>
+      <div class="slide-top-meta">
+        <div class="pill-row">
+          <span class="pill pill-cyan"><span class="dot"></span> Capstone Project · Multi-Agent GTM Planning</span>
+          <span class="pill pill-emerald">Golden Scenario: PulseOps AI (B2B SaaS)</span>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-neutral">Shared LLM: openai/gpt-4.1-mini</span>
+          <span class="pill pill-indigo">Scope 1 (n8n) + Scope 2 (CrewAI)</span>
+        </div>
+      </div>
+      <h1 class="slide-title">Four-Agent Market Research &amp; GTM Architecture</h1>
+      <p class="slide-subtitle">
+        One deterministic evidence contract &amp; shared local <strong>FastMCP</strong> server powering both <strong>n8n</strong> (visual low-code DAG) and <strong>CrewAI Flows</strong> (typed Python + Streamlit UI).
+      </p>
+    </div>
+
+    <!-- 4 Agents + Docs Writer Pipeline -->
+    <div class="pipeline-row">
+      <!-- Agent 1 -->
+      <div class="agent-card accent-cyan">
+        <div>
+          <div class="agent-step" style="color: var(--cyan);">Agent 01 · Orchestrator</div>
+          <div class="agent-name">Head Planner</div>
+          <div class="agent-role">Research Brief &amp; Documenter</div>
+          <ul class="agent-bullets">
+            <li>Decomposes brief into measurable <strong>RQ1..RQ4</strong></li>
+            <li>Generates 5–8 primary &amp; top-tier search queries</li>
+            <li>Locks competitor scope &amp; 9-section GTM outline</li>
+          </ul>
+        </div>
+        <div class="artifact-chip">
+          <strong>Output Artifact</strong>
+          01_research_plan.json
+        </div>
+      </div>
+
+      <div class="arrow-col">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <path d="M4 14H22M22 14L15 7M22 14L15 21" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <!-- Agent 2 -->
+      <div class="agent-card accent-emerald">
+        <div>
+          <div class="agent-step" style="color: var(--emerald);">Agent 02 · Finder</div>
+          <div class="agent-name">Research Agent</div>
+          <div class="agent-role">MCP Tool-Calling Researcher</div>
+          <ul class="agent-bullets">
+            <li>Calls <strong>serpapi_search</strong> &amp; <strong>fetch_page_snapshot</strong></li>
+            <li>Attaches deterministic <span class="mono">EV-XXXXXXXX</span> + UTC</li>
+            <li>Runs <strong>verify_links</strong> &amp; drops broken URLs</li>
+          </ul>
+        </div>
+        <div class="artifact-chip">
+          <strong>Output Artifacts</strong>
+          02_research_evidence.json<br/>02_mcp_tool_calls.json
+        </div>
+      </div>
+
+      <div class="arrow-col">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <path d="M4 14H22M22 14L15 7M22 14L15 21" stroke="#34D399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <!-- Agent 3 -->
+      <div class="agent-card accent-indigo">
+        <div>
+          <div class="agent-step" style="color: var(--indigo);">Agent 03 · Sense-Maker</div>
+          <div class="agent-name">Analyst Agent</div>
+          <div class="agent-role">Competitive Intelligence</div>
+          <ul class="agent-bullets">
+            <li>Builds Competitor Comparison &amp; Pricing Matrix</li>
+            <li>Synthesizes SWOT &amp; 4P/7P Marketing Mix</li>
+            <li>Inline <span class="mono">[EV-...]</span> claims + explicit <span class="mono">[DATA GAP]</span></li>
+          </ul>
+        </div>
+        <div class="artifact-chip">
+          <strong>Output Artifacts</strong>
+          03a_competitor_table.md<br/>03b_pricing · 03c_swot_4p7p
+        </div>
+      </div>
+
+      <div class="arrow-col">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <path d="M4 14H22M22 14L15 7M22 14L15 21" stroke="#A5B4FC" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <!-- Agent 4 -->
+      <div class="agent-card accent-amber">
+        <div>
+          <div class="agent-step" style="color: var(--amber);">Agent 04 · GTM Planner</div>
+          <div class="agent-name">Strategy Agent</div>
+          <div class="agent-role">Executive GTM Plan Author</div>
+          <ul class="agent-bullets">
+            <li>Drafts exact <strong>9 golden GTM sections</strong></li>
+            <li>Consistent 30/60/90-day math ($29/svc tier)</li>
+            <li>Verified <span class="mono">https://</span> links in Section 9</li>
+          </ul>
+        </div>
+        <div class="artifact-chip">
+          <strong>Output Artifact</strong>
+          04_gtm_strategy.md
+        </div>
+      </div>
+
+      <div class="arrow-col">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <path d="M4 14H22M22 14L15 7M22 14L15 21" stroke="#FCD34D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <!-- Docs Writer -->
+      <div class="agent-card accent-emerald" style="background: linear-gradient(180deg, rgba(16, 185, 129, 0.1) 0%, rgba(22, 27, 34, 0.98) 100%);">
+        <div>
+          <div class="agent-step" style="color: var(--emerald);">Publish &amp; Verify</div>
+          <div class="agent-name">Docs Writer</div>
+          <div class="agent-role">Export + Post-Write Audit</div>
+          <ul class="agent-bullets">
+            <li>Unicode PUA HTML (zero raw Markdown)</li>
+            <li>Drive v3 HTML &rarr; <strong>Native Google Doc</strong></li>
+            <li>Docs v1 <strong>Read-Back Drift Audit</strong> + PDF</li>
+          </ul>
+        </div>
+        <div class="artifact-chip" style="border-color: var(--emerald-border);">
+          <strong style="color: var(--emerald);">Verified Deliverables</strong>
+          Google Doc · gtm_plan.pdf<br/>gtm_plan.html · telemetry.json
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Shared MCP Server + Dual Implementation Row -->
+    <div class="arch-bottom-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="pill pill-cyan" style="padding: 4px 10px; font-size: 11.5px;">Shared Infra</span>
+            Python FastMCP Research Server (<span class="mono" style="color: var(--cyan); font-size: 16px;">mcp_server/</span>)
+          </div>
+          <span class="mono" style="font-size: 13px; color: var(--text-muted);">localhost:8000 · SSE /sse + REST /api/tools</span>
+        </div>
+        <div class="mcp-tools-grid">
+          <div class="tool-box">
+            <div class="tool-name">serpapi_search</div>
+            <div class="tool-desc">Cached 24h TTL web search with backoff+jitter, fallback key rotation, source-tier labels &amp; SHA-256 <span class="mono">EV-ID</span>s.</div>
+          </div>
+          <div class="tool-box">
+            <div class="tool-name">fetch_page_snapshot</div>
+            <div class="tool-desc">Extracts clean text bounded to <span class="mono">2,500 chars</span> &amp; saves timestamped SHA-256 disk snapshots.</div>
+          </div>
+          <div class="tool-box">
+            <div class="tool-name">verify_links</div>
+            <div class="tool-desc">Concurrent async URL verification gate enforcing the <strong>0% broken links</strong> KPI before synthesis.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Implemented Twice on Shared Contract</div>
+          <span class="badge b-pass">12/12 GOLDEN</span>
+        </div>
+        <div class="scope-compare-mini">
+          <div class="scope-box" style="border-color: var(--cyan-border);">
+            <h4 style="color: var(--cyan);">Scope 1 · n8n <span class="mono" style="font-size: 12px;">Docker</span></h4>
+            <p>23-node visual DAG, built-in OAuth2 wiring, Webhook trigger, JS HTML unit tests &amp; native Google Docs/PDF.</p>
+          </div>
+          <div class="scope-box" style="border-color: var(--indigo-border);">
+            <h4 style="color: var(--indigo);">Scope 2 · CrewAI <span class="mono" style="font-size: 12px;">uv</span></h4>
+            <p>Typed <span class="mono">@start/@listen</span> Flow, Pydantic state, 14 artifacts/run, 14/14 <span class="mono">pytest</span> &amp; Streamlit chatbot UI.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>SCENARIO: PulseOps AI (Kubernetes Observability · vs. Datadog, Dynatrace, New Relic, Grafana Cloud)</span>
+      <span>CARD 01 / 03 · SYSTEM ARCHITECTURE</span>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       CARD 2: SCOPE 1 (n8n) vs SCOPE 2 (CrewAI) SIDE-BY-SIDE BENCHMARK TABLE
+       ======================================================================= -->
+  <section class="slide" id="card-2">
+    <div>
+      <div class="slide-top-meta">
+        <div class="pill-row">
+          <span class="pill pill-indigo"><span class="dot"></span> Head-to-Head Benchmark</span>
+          <span class="pill pill-neutral">Identical Brief: n8n/fixtures/scenario_brief_saas.json</span>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-cyan">n8n Run: GTM-20261206132759-77YZ</span>
+          <span class="pill pill-emerald">CrewAI Live: GTM-CREW-20261206152157-055F</span>
+        </div>
+      </div>
+      <h1 class="slide-title">Scope 1 (<span style="color: var(--cyan);">n8n</span>) vs. Scope 2 (<span style="color: var(--indigo);">CrewAI Flows</span>) Benchmarks</h1>
+      <p class="slide-subtitle">
+        Measured end-to-end on <strong>openai/gpt-4.1-mini</strong> (OpenRouter) + shared local <strong>FastMCP</strong> server against all Capstone KPI targets.
+      </p>
+    </div>
+
+    <div class="bench-table-wrap">
+      <table class="bench">
+        <thead>
+          <tr>
+            <th style="width: 24%;">Dimension / KPI</th>
+            <th style="width: 14%;">Target</th>
+            <th class="col-s1" style="width: 30%;">Scope 1 — n8n + FastMCP</th>
+            <th class="col-s2" style="width: 32%;">Scope 2 — CrewAI Flows (Live)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="kpi-label">Orchestration Pattern</td>
+            <td class="target-mono">4-agent flow</td>
+            <td>Visual DAG <span class="metric-note">(23 nodes · Docker Compose)</span></td>
+            <td>Typed CrewAI Flow <span class="metric-note">(<span class="mono">@start/@listen</span> + Pydantic)</span></td>
+          </tr>
+          <tr>
+            <td class="kpi-label">End-to-End Latency</td>
+            <td class="target-mono">&lt; 15.0 min</td>
+            <td><span class="metric-val" style="color: var(--cyan);">1.58 min</span><span class="badge b-pass">PASS</span><span class="metric-note">Faster (-0.47m)</span></td>
+            <td><span class="metric-val">2.05 min</span><span class="badge b-pass">PASS</span><span class="metric-note">122.7s across ReAct loops</span></td>
+          </tr>
+          <tr>
+            <td class="kpi-label">API Cost per Run</td>
+            <td class="target-mono">&le; $1.00</td>
+            <td><span class="metric-val">$0.006354</span><span class="badge b-pass">PASS</span><span class="metric-note">Stage I/O char est.</span></td>
+            <td><span class="metric-val">$0.027137</span><span class="badge b-pass">PASS</span><span class="metric-note">Exact 45,229 tool+LLM tokens</span></td>
+          </tr>
+          <tr>
+            <td class="kpi-label">Source Quality (Primary / Top)</td>
+            <td class="target-mono">&ge; 80%</td>
+            <td><span class="metric-val">100%</span><span class="badge b-pass">PASS</span><span class="metric-note">5 / 5 primary</span></td>
+            <td><span class="metric-val">88%</span><span class="badge b-pass">PASS</span><span class="metric-note">7 / 8 primary &amp; top-tier</span></td>
+          </tr>
+          <tr>
+            <td class="kpi-label">Broken Links</td>
+            <td class="target-mono">0% (0)</td>
+            <td><span class="metric-val">0</span><span class="badge b-pass">PASS</span><span class="metric-note">Verified via MCP</span></td>
+            <td><span class="metric-val">0</span><span class="badge b-pass">PASS</span><span class="metric-note">17 checked · 5 dropped · 8/8 valid</span></td>
+          </tr>
+          <tr>
+            <td class="kpi-label">Research Question Coverage</td>
+            <td class="target-mono">&ge; 90%</td>
+            <td><span class="metric-val" style="color: var(--amber);">75%</span><span class="badge b-warn">3/4 RQs</span><span class="metric-note">RQ3 flagged [DATA GAP]</span></td>
+            <td><span class="metric-val" style="color: var(--emerald);">100%</span><span class="badge b-pass">PASS</span><span class="metric-note">4 / 4 RQs grounded in EV-IDs</span></td>
+          </tr>
+          <tr>
+            <td class="kpi-label">Uncited Claims &amp; Doc Drift</td>
+            <td class="target-mono">0 / 0</td>
+            <td><span class="metric-val">0 / 0</span><span class="badge b-pass">PASS</span><span class="metric-note">Zero Markdown/PUA leaks</span></td>
+            <td><span class="metric-val">0 / 0</span><span class="badge b-pass">PASS</span><span class="metric-note">15 headings · 8 tables · 8/8 links</span></td>
+          </tr>
+          <tr>
+            <td class="kpi-label">Testing, Artifacts &amp; UX</td>
+            <td class="target-mono">CI + Export</td>
+            <td>Node Execute · JS tests · n8n Canvas &amp; PDF</td>
+            <td><span class="badge b-purple">14/14 pytest</span> <span class="badge b-pass">12/12 golden</span> 14 files · Streamlit UI</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="takeaways-grid">
+      <div class="takeaway-card" style="border-left: 4px solid var(--amber);">
+        <h4>Token Accounting Transparency</h4>
+        <p>n8n estimates cost at stage boundaries (<strong>$0.0064</strong>), whereas CrewAI logs exact <span class="mono">CrewOutput.token_usage</span> across every ReAct tool turn (<strong>34,387</strong> tokens in Research Agent; <strong>$0.0271</strong> total — 97% under budget).</p>
+      </div>
+      <div class="takeaway-card" style="border-left: 4px solid var(--cyan);">
+        <h4>When to Choose Scope 1 (n8n)</h4>
+        <p>Ideal for visual DAG debugging, rapid stakeholder demos, webhook triggers, and built-in OAuth2 credential wiring with the fastest end-to-end runtime (<strong>1.58 min</strong>).</p>
+      </div>
+      <div class="takeaway-card" style="border-left: 4px solid var(--indigo);">
+        <h4>When to Choose Scope 2 (CrewAI Flows)</h4>
+        <p>Ideal for <strong>100% RQ coverage</strong>, typed Pydantic state hand-offs, per-run artifact &amp; JSONL retention, automated <span class="mono">pytest</span> CI, and embedding in a live <strong>Streamlit</strong> chatbot app.</p>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>OFFLINE GOLDEN BASELINE (GTM-CREW-20261206142522-4EDE): &lt;0.01 min · $0.005589 · 100% Quality · 12/12 Checks Passed</span>
+      <span>CARD 02 / 03 · BENCHMARKS &amp; TRADE-OFFS</span>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       CARD 3: EVIDENCE GROUNDING, LINK VERIFICATION & DRIFT GUARDRAILS
+       ======================================================================= -->
+  <section class="slide" id="card-3">
+    <div>
+      <div class="slide-top-meta">
+        <div class="pill-row">
+          <span class="pill pill-emerald"><span class="dot"></span> Anti-Hallucination &amp; Document Integrity</span>
+          <span class="pill pill-cyan">Deterministic Verification Pipeline</span>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-emerald">Golden Scenario Verifier: 12 / 12 Passed</span>
+        </div>
+      </div>
+      <h1 class="slide-title">Evidence Grounding (<span class="mono" style="color: var(--cyan);">EV-...</span>), Link Checks &amp; Drift Guardrails</h1>
+      <p class="slide-subtitle">
+        Every claim is cryptographically tied to a live tool response, verified for reachability, and audited after Google Docs native conversion.
+      </p>
+    </div>
+
+    <div class="pillars-grid">
+      <!-- Pillar 1 -->
+      <div class="pillar-card p-cyan">
+        <div>
+          <div class="pillar-num" style="color: var(--cyan);">Guardrail 01 · Citation Provenance</div>
+          <div class="pillar-title">Deterministic <span class="mono">EV-XXXXXXXX</span> Ledger</div>
+          <div class="pillar-lead">
+            MCP tools hash normalized URLs into deterministic IDs and cross-check every LLM claim against the runtime <span class="mono">EvidenceLedger</span>.
+          </div>
+          <div class="code-box">
+            <span class="code-key">EV_ID</span> = "EV-" + SHA256(url|extra)[:8]<br/>
+            <span class="code-val">EV-A1DB7699</span> &rarr; datadoghq.com/pricing <span class="badge b-info" style="font-size:10.5px;padding:1px 6px;">primary</span><br/>
+            <span class="code-val">EV-53738E48</span> &rarr; dynatrace.com/pricing <span class="badge b-info" style="font-size:10.5px;padding:1px 6px;">primary</span><br/>
+            <span class="code-val">EV-FD2545CC</span> &rarr; newrelic.com/pricing  <span class="badge b-info" style="font-size:10.5px;padding:1px 6px;">primary</span><br/>
+            <span class="code-val">EV-7B202FA0</span> &rarr; grafana.com/pricing   <span class="badge b-info" style="font-size:10.5px;padding:1px 6px;">primary</span>
+          </div>
+        </div>
+        <div class="stat-grid-2">
+          <div class="stat-tile">
+            <div class="stat-big" style="color: var(--emerald);">0</div>
+            <div class="stat-label">Uncited or fabricated claims</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-big" style="color: var(--cyan);">[DATA GAP]</div>
+            <div class="stat-label">Explicit marker when unverified</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pillar 2 -->
+      <div class="pillar-card p-emerald">
+        <div>
+          <div class="pillar-num" style="color: var(--emerald);">Guardrail 02 · Live Link Verification</div>
+          <div class="pillar-title">Concurrent <span class="mono">verify_links</span> Gate</div>
+          <div class="pillar-lead">
+            Before the Analyst Agent runs, FastMCP concurrently probes all candidate URLs and strips dead or paywalled links automatically.
+          </div>
+          <div class="funnel-list">
+            <div class="funnel-row">
+              <span>Candidate URLs audited</span>
+              <strong style="color: var(--text);">17</strong>
+            </div>
+            <div class="funnel-row" style="border-color: var(--rose-border);">
+              <span style="color: var(--rose);">Broken / unreachable dropped</span>
+              <strong style="color: var(--rose);">-5</strong>
+            </div>
+            <div class="funnel-row" style="border-color: var(--cyan-border);">
+              <span style="color: var(--cyan);">Verified live URLs passed</span>
+              <strong style="color: var(--cyan);">12</strong>
+            </div>
+            <div class="funnel-row" style="border-color: var(--emerald-border); background: rgba(16, 185, 129, 0.08);">
+              <span style="color: var(--emerald); font-weight: 600;">Final retained citations</span>
+              <strong style="color: var(--emerald);">8 / 8 (0% broken)</strong>
+            </div>
+          </div>
+        </div>
+        <div class="code-box" style="margin-bottom: 0; font-size: 13px;">
+          <span class="code-key">cache_hits</span>: <span class="code-val">8 / 12</span> search+snapshot (&lt;1.1 ms)<br/>
+          <span class="code-key">snapshots</span>: UTC timestamp + <span class="code-val">SHA-256</span> · <span class="code-warn">max 2,500 chars</span>
+        </div>
+      </div>
+
+      <!-- Pillar 3 -->
+      <div class="pillar-card p-indigo">
+        <div>
+          <div class="pillar-num" style="color: var(--indigo);">Guardrail 03 · Zero Formatting Drift</div>
+          <div class="pillar-title">Unicode PUA HTML + Docs Read-Back</div>
+          <div class="pillar-lead">
+            Uses Private Use Area sentinels (<span class="mono">\uE000BR\uE001</span>) so bold/italic regex never corrupts placeholders, then audits the actual Google Doc via API v1.
+          </div>
+          <div class="stat-grid-2">
+            <div class="stat-tile" style="border-color: var(--emerald-border);">
+              <div class="stat-big" style="color: var(--emerald);">0</div>
+              <div class="stat-label">Post-Write drift violations</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-big" style="color: var(--indigo);">15 / 8</div>
+              <div class="stat-label">Native headings / native tables</div>
+            </div>
+          </div>
+          <div class="stat-grid-2">
+            <div class="stat-tile">
+              <div class="stat-big" style="color: var(--cyan);">8 / 8</div>
+              <div class="stat-label">Clickable HTTPS links intact</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-big" style="color: var(--emerald);">9 / 9</div>
+              <div class="stat-label">Golden GTM sections verified</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; font-family: var(--font-mono); margin-bottom: 6px;">
+            8 Regex Drift Checks Enforced on Read-Back
+          </div>
+          <div class="check-pills">
+            <span class="check-pill">No ## headings</span>
+            <span class="check-pill">No |---| pipes</span>
+            <span class="check-pill">No **bold**</span>
+            <span class="check-pill">No raw &lt;br&gt;</span>
+            <span class="check-pill">No CAPSTONE_BR</span>
+            <span class="check-pill">No Appendix dupes</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom 5 Capstone Risk Mitigations Strip -->
+    <div class="risk-strip">
+      <div class="risk-item">
+        <div class="risk-top"><span>Source Volatility</span><span style="color: var(--emerald);">&#10003;</span></div>
+        <div class="risk-sub">24h TTL cache + SHA-256 disk snapshots + UTC timestamps</div>
+      </div>
+      <div class="risk-item">
+        <div class="risk-top"><span>API Rate Limits</span><span style="color: var(--emerald);">&#10003;</span></div>
+        <div class="risk-sub">Exponential backoff + jitter &amp; fallback SerpAPI key rotation</div>
+      </div>
+      <div class="risk-item">
+        <div class="risk-top"><span>Hallucinations</span><span style="color: var(--emerald);">&#10003;</span></div>
+        <div class="risk-sub">EV-ID ledger verification + CitationAudit + [DATA GAP] tags</div>
+      </div>
+      <div class="risk-item">
+        <div class="risk-top"><span>Formatting Drift</span><span style="color: var(--emerald);">&#10003;</span></div>
+        <div class="risk-sub">PUA sentinel HTML + Google Docs v1 read-back audit</div>
+      </div>
+      <div class="risk-item">
+        <div class="risk-top"><span>Cost Overruns</span><span style="color: var(--emerald);">&#10003;</span></div>
+        <div class="risk-sub">2048 token caps + 2500-char snapshots + $1.00 hard abort</div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>SOURCE: 02_research_evidence.json · 06_run_summary.json · 07_golden_scenario_report.json (GTM-CREW-20261206152157-055F)</span>
+      <span>CARD 03 / 03 · GROUNDING &amp; GUARDRAILS</span>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const card = params.get("card");
+      if (card === "1" || card === "2" || card === "3") {
+        document.body.classList.add("export-mode");
+        const target = document.getElementById("card-" + card);
+        if (target) {
+          target.classList.add("active-export");
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

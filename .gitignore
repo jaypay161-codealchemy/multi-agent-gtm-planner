@@ -55,3 +55,10 @@ n8n/.n8n/
 Thumbs.db
 .vscode/
 .idea/
+
+# =============================================================================
+# Raw Uncropped Local Screen Captures (curated copies live in docs/screenshots/)
+# =============================================================================
+CrewAI-GTM-Multi-Agent-Planner-Scope-2--*.png
+CrewAI-GTM-Multi-Agent-Planner-Scope-2--*.pdf
+n8n/[1-4].png

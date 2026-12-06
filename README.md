@@ -41,7 +41,9 @@ Capstone-project/
 ├── .gitignore                         # Ignores .env, .client_secret*.json, .venv/, caches, logs
 ├── docs/
 │   ├── n8n-scope1-notes.md            # Scope 1 setup, credential wiring & debugging guide
-│   └── crewai-scope2-notes.md         # Scope 2 uv setup, run commands & debugging guide
+│   ├── crewai-scope2-notes.md         # Scope 2 uv setup, run commands & debugging guide
+│   ├── screenshots/                   # Curated, cropped & merged Scope 1 & Scope 2 UI captures
+│   └── video_assets/                  # Final Google Docs PDFs, 1080p visual cards & demo storyboard
 ├── mcp_server/                        # Shared Python FastMCP server (SSE /sse + REST /api/tools)
 │   ├── server.py
 │   ├── tools.py
@@ -149,3 +151,23 @@ Both implementations were evaluated on the identical **PulseOps AI** scenario br
 | **Hallucinations** | Deterministic `EV-XXXXXXXX` IDs, `EvidenceLedger` cross-verification, automated `CitationAudit` flagging uncited claims, `[DATA GAP]` enforcement |
 | **Formatting drift** | Unicode PUA sentinel Markdown->HTML converter (`\uE000BR\uE001`), Appendix A deduplication, Google Docs API read-back + `FormattingDriftAudit` verifying zero raw Markdown / `__CAPSTONE_BR` leaks |
 | **Cost overruns** | `MAX_TOKENS_PER_CALL` caps, concise snapshot limits (`max_chars=2500`), cumulative `TelemetryTracker` enforcing `BUDGET_CAP_USD` |
+
+---
+
+## 6. Visual Showcase & Final Verified Deliverables
+
+### Final Exported Google Docs PDFs (Source of Truth)
+- **Scope 1 (`n8n` + FastMCP, `1.58 min`, `$0.006354`):** [GTM Strategy — PulseOps AI (GTM-N8N-20261206132759-77YZ) - Google Docs.pdf](docs/video_assets/GTM%20Strategy%20%E2%80%94%20PulseOps%20AI%20%28GTM-N8N-20261206132759-77YZ%29%20-%20Google%20Docs.pdf)
+- **Scope 2 (`CrewAI Flows` + FastMCP, `2.05 min`, `$0.027137`):** [GTM Strategy — PulseOps AI (GTM-CREW-20261206152157-055F) - Google Docs.pdf](docs/video_assets/GTM%20Strategy%20%E2%80%94%20PulseOps%20AI%20%28GTM-CREW-20261206152157-055F%29%20-%20Google%20Docs.pdf)
+
+### Architecture & Live Execution Captures
+
+![Four-Agent Architecture & Shared FastMCP Server](docs/video_assets/card_1_architecture.png)
+
+![Scope 1 n8n Verified Visual DAG Execution](docs/screenshots/scope1_n8n_workflow_overview.png)
+
+![Scope 2 CrewAI Flows Interactive Streamlit Chatbot UI](docs/screenshots/scope2_crewai_streamlit_ui.png)
+
+![Scope 1 vs Scope 2 Verified Benchmark Comparison](docs/video_assets/card_2_benchmarks.png)
+
+![Evidence Grounding, Link Verification & Formatting Drift Guardrails](docs/video_assets/card_3_guardrails.png)
