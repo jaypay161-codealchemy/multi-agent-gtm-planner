@@ -1,0 +1,70 @@
+services:
+  mcp_server:
+    container_name: capstone-mcp-server
+    build:
+      context: ./mcp_server
+      dockerfile: Dockerfile
+    ports:
+      - "${MCP_PORT:-8000}:8000"
+    environment:
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8000"
+      SERPAPI_API_KEY: "${SERPAPI_API_KEY:-}"
+      SERPAPI_FALLBACK_KEYS: "${SERPAPI_FALLBACK_KEYS:-}"
+      MCP_CACHE_DIR: "/app/cache"
+      MCP_CACHE_TTL_SECONDS: "${MCP_CACHE_TTL_SECONDS:-86400}"
+      MCP_MOCK_MODE: "${MCP_MOCK_MODE:-false}"
+    volumes:
+      - capstone_mcp_cache:/app/cache
+    networks:
+      - capstone_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  n8n:
+    container_name: capstone-n8n
+    image: docker.n8n.io/n8nio/n8n:latest
+    ports:
+      - "${N8N_PORT:-5678}:5678"
+    environment:
+      N8N_ENCRYPTION_KEY: "${N8N_ENCRYPTION_KEY:?Set N8N_ENCRYPTION_KEY in .env}"
+      N8N_HOST: "${N8N_HOST:-localhost}"
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: "${N8N_PROTOCOL:-http}"
+      WEBHOOK_URL: "${WEBHOOK_URL:-http://localhost:5678/}"
+      GENERIC_TIMEZONE: "${GENERIC_TIMEZONE:-UTC}"
+      N8N_METRICS: "true"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE: "true"
+      MCP_SERVER_URL: "${MCP_SERVER_URL:-http://mcp_server:8000/sse}"
+      LLM_MODEL: "${LLM_MODEL:-openai/gpt-4.1-mini}"
+      MAX_TOKENS_PER_CALL: "${MAX_TOKENS_PER_CALL:-2048}"
+      BUDGET_CAP_USD: "${BUDGET_CAP_USD:-1.00}"
+      GOOGLE_DOCS_TEMPLATE_ID: "${GOOGLE_DOCS_TEMPLATE_ID:-}"
+      GOOGLE_DRIVE_FOLDER_ID: "${GOOGLE_DRIVE_FOLDER_ID:-}"
+    volumes:
+      - capstone_n8n_data:/home/node/.n8n
+      - ./n8n:/files/n8n
+    depends_on:
+      mcp_server:
+        condition: service_healthy
+    networks:
+      - capstone_net
+    restart: unless-stopped
+
+networks:
+  capstone_net:
+    name: capstone_net
+    driver: bridge
+
+volumes:
+  capstone_n8n_data:
+    name: capstone_n8n_data
+  capstone_mcp_cache:
+    name: capstone_mcp_cache
