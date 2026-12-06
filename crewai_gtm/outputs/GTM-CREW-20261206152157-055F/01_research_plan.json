@@ -1,0 +1,54 @@
+{
+  "research_questions": [
+    {
+      "id": "RQ1",
+      "question": "How do Datadog, Dynatrace, New Relic, and Grafana Cloud structure their pricing models for host, log, and APM telemetry, including tiers, metrics, and any per-seat or usage surcharges?"
+    },
+    {
+      "id": "RQ2",
+      "question": "What are the most frequent and impactful buyer complaints and pain points reported by mid-market DevOps and SRE teams regarding observability tools, specifically related to pricing (e.g., bill shock), data cardinality limits, and feature gaps?"
+    },
+    {
+      "id": "RQ3",
+      "question": "Which go-to-market (GTM) channels and sales motions have the highest conversion rates and shortest sales cycles for DevOps and SRE buyers in mid-market B2B SaaS engineering organizations?"
+    },
+    {
+      "id": "RQ4",
+      "question": "What security and compliance certifications (e.g., SOC 2 Type II, ISO 27001, HIPAA) are most commonly required or requested by mid-market and enterprise customers when purchasing observability and incident management platforms?"
+    }
+  ],
+  "search_queries": [
+    "Datadog pricing host log APM telemetry site:datadoghq.com/pricing",
+    "Dynatrace pricing model host log APM telemetry official documentation",
+    "New Relic pricing tiers host log APM telemetry 2024",
+    "Grafana Cloud pricing host log APM telemetry official",
+    "Top buyer complaints mid-market observability tools 2023 Gartner Forrester",
+    "Observability tool pricing pain points bill shock cardinality G2 reviews",
+    "GTM channels DevOps SRE buyer conversion rates B2B SaaS 2023",
+    "Security compliance certifications SOC 2 ISO 27001 HIPAA observability platforms"
+  ],
+  "competitors": [
+    "Datadog",
+    "Dynatrace",
+    "New Relic",
+    "Grafana Cloud"
+  ],
+  "scope_boundaries": [
+    "Focus on mid-market B2B SaaS engineering organizations with 100-1500 employees in North America and Europe.",
+    "Limit pricing analysis to host, log, and APM telemetry components; exclude unrelated modules or enterprise-only features.",
+    "Exclude startups and very large enterprises from buyer complaint analysis to maintain mid-market relevance.",
+    "Focus on DevOps and SRE buyer personas; exclude general IT or non-technical buyers.",
+    "Restrict security and compliance certifications to those gating enterprise deals relevant to mid-market SaaS."
+  ],
+  "doc_outline": [
+    "Executive Summary",
+    "Market Overview and Target Buyer Profile",
+    "Competitive Pricing Analysis",
+    "Buyer Pain Points and Complaint Analysis",
+    "GTM Channel Effectiveness and Conversion Insights",
+    "Security and Compliance Certification Requirements",
+    "Pricing Hypothesis Validation",
+    "Recommendations for PulseOps AI Launch Strategy",
+    "Appendices and Source References"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "scenario": "PulseOps AI — Mid-Market Cloud Observability GTM",
+  "run_id": "GTM-CREW-20261206152157-055F",
+  "passed": true,
+  "checks": {
+    "research_question_coverage_passed": true,
+    "source_quality_ratio_passed": true,
+    "zero_broken_links_passed": true,
+    "latency_under_limit_passed": true,
+    "within_budget_cap_passed": true,
+    "all_required_gtm_headings_present": true,
+    "all_required_analyst_artifacts_present": true,
+    "all_evidence_ids_match_pattern": true,
+    "zero_raw_markdown_drift": true,
+    "all_evidence_ids_intact_in_doc": true,
+    "all_links_intact_in_doc": true,
+    "all_sections_intact_in_doc": true
+  },
+  "missing_gtm_headings": [],
+  "missing_analyst_artifacts": [],
+  "scope1_baseline_comparison": {
+    "scope1_framework": "n8n",
+    "scope1_latency_minutes": 1.58,
+    "scope1_cost_usd": 0.006354,
+    "scope2_framework": "crewai",
+    "scope2_latency_minutes": 2.05,
+    "scope2_cost_usd": 0.027137,
+    "latency_delta_minutes": 0.47,
+    "cost_delta_usd": 0.020783
+  }
+}

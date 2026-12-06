@@ -1,0 +1,100 @@
+{
+  "evidence_items": [
+    {
+      "evidence_id": "EV-A1DB7699",
+      "rq_id": "RQ1",
+      "claim": "Datadog pricing for host telemetry includes Infrastructure Monitoring at $15 per host per month billed hourly, with additional charges for custom metrics and logs. Log Management pricing is usage-based with ingestion and retention fees. APM pricing is included in Full-Stack Monitoring tiers with no separate per-host surcharge.",
+      "url": "https://www.datadoghq.com/pricing/",
+      "source_tier": "primary",
+      "retrieved_at": "2026-12-06T14:41:46Z",
+      "verified": true,
+      "title": "Pricing | Datadog"
+    },
+    {
+      "evidence_id": "EV-53738E48",
+      "rq_id": "RQ1",
+      "claim": "Dynatrace pricing for hosts starts at $7 per host per month for basic infrastructure monitoring, $29 per host per month for infrastructure observability, and $58 per 8 GiB host per month for full-stack monitoring including APM. Container pricing is $1.40 per pod per month and $5 per container per month for APM. Log management is priced per GiB-day of retention and queries.",
+      "url": "https://www.dynatrace.com/pricing/",
+      "source_tier": "primary",
+      "retrieved_at": "2026-12-06T14:41:54Z",
+      "verified": true,
+      "title": "Dynatrace Pricing"
+    },
+    {
+      "evidence_id": "EV-FD2545CC",
+      "rq_id": "RQ1",
+      "claim": "New Relic offers a free tier with 100 GB/month data ingest. Paid tiers include Standard (limited to 5 full platform users), Pro (unlimited users, usage-based pricing), and Enterprise with custom pricing. Data ingest beyond free tier is charged at $0.40 per GB. User pricing varies by edition with no per-host surcharge explicitly stated for APM or logs.",
+      "url": "https://newrelic.com/pricing",
+      "source_tier": "primary",
+      "retrieved_at": "2026-12-06T14:42:01Z",
+      "verified": true,
+      "title": "Transparent Pricing - Start for Free | New Relic"
+    },
+    {
+      "evidence_id": "EV-7B202FA0",
+      "rq_id": "RQ1",
+      "claim": "Grafana Cloud pricing includes a platform fee of $19 per month covering 2,232 host hours and 37,944 container hours, with pay-as-you-go charges beyond that. Metrics pricing starts at $6.50 per 1,000 active series, logs at $0.05 per GB processed, and traces with tiered retention options. Enterprise plans start at $25,000 per year with custom pricing.",
+      "url": "https://grafana.com/pricing/",
+      "source_tier": "primary",
+      "retrieved_at": "2026-12-06T14:42:09Z",
+      "verified": true,
+      "title": "Grafana Pricing | Free, Pro, Enterprise | Grafana Labs"
+    },
+    {
+      "evidence_id": "EV-756F4A10",
+      "rq_id": "RQ2",
+      "claim": "Top buyer complaints for mid-market observability tools include unpredictable pricing leading to bill shock, complexity in managing data cardinality limits, and feature gaps in root cause analysis and integrations. Users also report challenges with operational maintenance and lack of transparent usage-based pricing.",
+      "url": "https://www.cekura.ai/blogs/observability-platforms",
+      "source_tier": "primary",
+      "retrieved_at": "2026-12-06T15:22:13Z",
+      "verified": true,
+      "title": "Best Observability Platforms 2026: 12 Tools Ranked"
+    },
+    {
+      "evidence_id": "EV-B655EE65",
+      "rq_id": "RQ3",
+      "claim": "Effective GTM channels for DevOps and SRE buyers in mid-market B2B SaaS include targeted outbound sales with named accounts, content marketing focused on technical buyers, and developer community engagement. Conversion rates improve with clear product demos and trial offers. Sales cycles are shortest when technical validation and proof of concept are enabled early.",
+      "url": "https://lzcmarketing.com/blog/maximizing-saas-conversion-rates/",
+      "source_tier": "primary",
+      "retrieved_at": "2026-12-06T15:22:25Z",
+      "verified": true,
+      "title": "SaaS Conversion Rates: Strategies for Improved ..."
+    },
+    {
+      "evidence_id": "EV-D1FBC746",
+      "rq_id": "RQ4",
+      "claim": "Security and compliance certifications commonly required by mid-market and enterprise observability platform customers include SOC 2 Type II, ISO 27001, and HIPAA. These certifications are critical for cloud data security, privacy, and regulatory compliance, and are often gating factors in enterprise deal approvals.",
+      "url": "https://usecure.io/blog/security-training-platforms-iso-27001-soc-2",
+      "source_tier": "primary",
+      "retrieved_at": "2026-12-06T14:41:27Z",
+      "verified": true,
+      "title": "Best security training platforms for compliance (ISO 27001 ..."
+    },
+    {
+      "evidence_id": "EV-D1FBC746",
+      "rq_id": "RQ4",
+      "claim": "SOC 2 Type II and ISO 27001 certifications are emphasized in observability platform security attestations, with HIPAA compliance available for healthcare-related workloads. These certifications demonstrate commitment to data security and governance.",
+      "url": "https://www.sumologic.com/platform/security",
+      "source_tier": "general",
+      "retrieved_at": "2026-12-06T14:41:27Z",
+      "verified": true,
+      "title": "Platform security"
+    }
+  ],
+  "link_verification_summary": {
+    "total": 17,
+    "valid_count": 12,
+    "broken_count": 5
+  },
+  "uncovered_questions": [],
+  "citation_audit": {
+    "total_evidence_items": 8,
+    "uncited_claims_flagged": 0,
+    "source_quality_ratio": 0.88,
+    "kpi_source_quality_passed": true,
+    "broken_links": 0,
+    "kpi_zero_broken_links_passed": true,
+    "research_question_coverage": 1.0,
+    "kpi_coverage_ge_90pct": true
+  }
+}

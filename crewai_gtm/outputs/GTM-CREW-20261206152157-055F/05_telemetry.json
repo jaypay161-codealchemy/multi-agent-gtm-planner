@@ -1,0 +1,75 @@
+{
+  "run_id": "GTM-CREW-20261206152157-055F",
+  "framework": "crewai",
+  "started_at_iso": "2026-12-06T15:21:57.212Z",
+  "started_at_ms": 1796570517212,
+  "budget_cap_usd": 1.0,
+  "max_tokens_per_call": 2048,
+  "model": "openai/gpt-4.1-mini",
+  "stages": [
+    {
+      "stage": "Head Planner",
+      "completed_at_iso": "2026-12-06T15:22:06.015Z",
+      "latency_ms": 8804,
+      "estimated_tokens": 1189,
+      "estimated_cost_usd": 0.000713,
+      "actual_tokens": 1189,
+      "evidence_count": null,
+      "uncited_claims_flagged": null,
+      "source_quality_ratio": null,
+      "broken_links": null
+    },
+    {
+      "stage": "Research Agent",
+      "completed_at_iso": "2026-12-06T15:22:48.364Z",
+      "latency_ms": 42338,
+      "estimated_tokens": 34387,
+      "estimated_cost_usd": 0.020632,
+      "actual_tokens": 34387,
+      "evidence_count": 8,
+      "uncited_claims_flagged": 0,
+      "source_quality_ratio": 0.88,
+      "broken_links": 0
+    },
+    {
+      "stage": "Analyst Agent",
+      "completed_at_iso": "2026-12-06T15:23:16.016Z",
+      "latency_ms": 27652,
+      "estimated_tokens": 3381,
+      "estimated_cost_usd": 0.002029,
+      "actual_tokens": 3381,
+      "evidence_count": null,
+      "uncited_claims_flagged": null,
+      "source_quality_ratio": null,
+      "broken_links": null
+    },
+    {
+      "stage": "Strategy Agent",
+      "completed_at_iso": "2026-12-06T15:23:59.913Z",
+      "latency_ms": 43908,
+      "estimated_tokens": 6272,
+      "estimated_cost_usd": 0.003763,
+      "actual_tokens": 6272,
+      "evidence_count": null,
+      "uncited_claims_flagged": null,
+      "source_quality_ratio": null,
+      "broken_links": null
+    }
+  ],
+  "total_estimated_tokens": 45229,
+  "total_estimated_cost_usd": 0.027137,
+  "total_latency_ms": 122705,
+  "total_latency_minutes": 2.05,
+  "kpi_latency_under_15m": true,
+  "kpi_within_budget": true,
+  "scope1_baseline_comparison": {
+    "scope1_framework": "n8n",
+    "scope1_latency_minutes": 1.58,
+    "scope1_cost_usd": 0.006354,
+    "scope2_framework": "crewai",
+    "scope2_latency_minutes": 2.05,
+    "scope2_cost_usd": 0.027137,
+    "latency_delta_minutes": 0.47,
+    "cost_delta_usd": 0.020783
+  }
+}

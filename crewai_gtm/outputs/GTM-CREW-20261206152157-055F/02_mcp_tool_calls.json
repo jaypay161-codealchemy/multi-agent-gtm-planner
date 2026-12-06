@@ -1,0 +1,191 @@
+[
+  {
+    "timestamp": "2026-12-06T15:22:11Z",
+    "tool": "serpapi_search",
+    "args": {
+      "query": "Grafana Cloud pricing host log APM telemetry official",
+      "num_results": 4,
+      "gl": "us",
+      "hl": "en",
+      "force_refresh": false
+    },
+    "cache_hit": true,
+    "latency_ms": 0.21,
+    "error": null
+  },
+  {
+    "timestamp": "2026-12-06T15:22:11Z",
+    "tool": "serpapi_search",
+    "args": {
+      "query": "Security compliance certifications SOC 2 ISO 27001 HIPAA observability platforms",
+      "num_results": 4,
+      "gl": "us",
+      "hl": "en",
+      "force_refresh": false
+    },
+    "cache_hit": true,
+    "latency_ms": 0.26,
+    "error": null
+  },
+  {
+    "timestamp": "2026-12-06T15:22:11Z",
+    "tool": "serpapi_search",
+    "args": {
+      "query": "Dynatrace pricing model host log APM telemetry official documentation",
+      "num_results": 4,
+      "gl": "us",
+      "hl": "en",
+      "force_refresh": false
+    },
+    "cache_hit": true,
+    "latency_ms": 0.19,
+    "error": null
+  },
+  {
+    "timestamp": "2026-12-06T15:22:11Z",
+    "tool": "serpapi_search",
+    "args": {
+      "query": "New Relic pricing tiers host log APM telemetry 2024",
+      "num_results": 4,
+      "gl": "us",
+      "hl": "en",
+      "force_refresh": false
+    },
+    "cache_hit": true,
+    "latency_ms": 0.1,
+    "error": null
+  },
+  {
+    "timestamp": "2026-12-06T15:22:13Z",
+    "tool": "serpapi_search",
+    "args": {
+      "query": "Top buyer complaints mid-market observability tools 2023 Gartner Forrester",
+      "num_results": 4,
+      "gl": "us",
+      "hl": "en",
+      "force_refresh": false
+    },
+    "cache_hit": false,
+    "latency_ms": 1347.99,
+    "error": null
+  },
+  {
+    "timestamp": "2026-12-06T15:22:15Z",
+    "tool": "serpapi_search",
+    "args": {
+      "query": "Datadog pricing host log APM telemetry site:datadoghq.com/pricing",
+      "num_results": 4,
+      "gl": "us",
+      "hl": "en",
+      "force_refresh": false
+    },
+    "cache_hit": false,
+    "latency_ms": 3264.27,
+    "error": null
+  },
+  {
+    "timestamp": "2026-12-06T15:22:15Z",
+    "tool": "serpapi_search",
+    "args": {
+      "query": "Observability tool pricing pain points bill shock cardinality G2 reviews",
+      "num_results": 4,
+      "gl": "us",
+      "hl": "en",
+      "force_refresh": false
+    },
+    "cache_hit": false,
+    "latency_ms": 3960.01,
+    "error": null
+  },
+  {
+    "timestamp": "2026-12-06T15:22:25Z",
+    "tool": "serpapi_search",
+    "args": {
+      "query": "GTM channels DevOps SRE buyer conversion rates B2B SaaS 2023",
+      "num_results": 4,
+      "gl": "us",
+      "hl": "en",
+      "force_refresh": false
+    },
+    "cache_hit": false,
+    "latency_ms": 13490.53,
+    "error": null
+  },
+  {
+    "timestamp": "2026-12-06T15:22:28Z",
+    "tool": "fetch_page_snapshot",
+    "args": {
+      "url": "https://www.dynatrace.com/pricing/",
+      "max_chars": 2500,
+      "force_refresh": false
+    },
+    "cache_hit": true,
+    "latency_ms": 0.65,
+    "error": null
+  },
+  {
+    "timestamp": "2026-12-06T15:22:28Z",
+    "tool": "fetch_page_snapshot",
+    "args": {
+      "url": "https://www.datadoghq.com/pricing/",
+      "max_chars": 2500,
+      "force_refresh": false
+    },
+    "cache_hit": true,
+    "latency_ms": 1.07,
+    "error": null
+  },
+  {
+    "timestamp": "2026-12-06T15:22:28Z",
+    "tool": "fetch_page_snapshot",
+    "args": {
+      "url": "https://grafana.com/pricing/",
+      "max_chars": 2500,
+      "force_refresh": false
+    },
+    "cache_hit": true,
+    "latency_ms": 1.03,
+    "error": null
+  },
+  {
+    "timestamp": "2026-12-06T15:22:28Z",
+    "tool": "fetch_page_snapshot",
+    "args": {
+      "url": "https://newrelic.com/pricing",
+      "max_chars": 2500,
+      "force_refresh": false
+    },
+    "cache_hit": true,
+    "latency_ms": 0.33,
+    "error": null
+  },
+  {
+    "timestamp": "2026-12-06T15:22:35Z",
+    "tool": "verify_links",
+    "args": {
+      "urls": [
+        "https://www.datadoghq.com/pricing/",
+        "https://www.dynatrace.com/pricing/",
+        "https://newrelic.com/pricing",
+        "https://grafana.com/pricing/",
+        "https://www.gartner.com/reviews/market/observability-platforms",
+        "https://www.g2.com/products/elastic-observability/reviews",
+        "https://www.g2.com/articles/best-observability-tools",
+        "https://www.cekura.ai/blogs/observability-platforms",
+        "https://www.g2.com/discussions/which-ai-agent-observability-platforms-manage-credit-consumption-transparently-without-surprise-billing-spikes",
+        "http://redrocketvc.blogspot.com/2017/07/lesson-270-benchmarking-saas-sales-team.html",
+        "https://www.cometly.com/post/b2b-benchmark-2023",
+        "https://kenmoo.me/saas-marketing/saas-conversion-rate-benchmarks/",
+        "https://lzcmarketing.com/blog/maximizing-saas-conversion-rates/",
+        "https://www.splunk.com/en_us/about-splunk/splunk-data-security-and-privacy/compliance-at-splunk.html",
+        "https://www.vanta.com/resources/best-soc-2-compliance-software",
+        "https://usecure.io/blog/security-training-platforms-iso-27001-soc-2",
+        "https://www.sumologic.com/platform/security"
+      ],
+      "timeout_seconds": 10.0
+    },
+    "cache_hit": false,
+    "latency_ms": 2510.69,
+    "error": null
+  }
+]

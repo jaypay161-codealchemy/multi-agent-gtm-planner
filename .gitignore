@@ -38,6 +38,10 @@ npm-debug.log*
 # MCP Local Cache, Snapshots & Runtime Data
 # =============================================================================
 mcp_server/cache/
+crewai_gtm/.venv/
+crewai_gtm/cache/
+crewai_gtm/.crewai/
+crewai_gtm/.streamlit/secrets.toml
 *.db
 *.sqlite
 *.sqlite3
